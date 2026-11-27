@@ -10,7 +10,8 @@ The portal pages are offline-first: CSS and JavaScript are inline, Arabic fonts 
 
 ## Key facts
 
-- Version: 1.2.0 (2026-11-27)
+- Version: 1.3.0 (2026-11-27)
+- Price: 0 (free); no paid tiers or subscriptions
 - License: El Basha Net License 1.0 (personal and commercial use; attribution and developer links required; no standalone resale of the template pack without written permission)
 - Developer: ZeidexSoft (https://zeidexlink.zeidexsoft.com/zeidex)
 - Developer links: GitHub https://github.com/zeiad6 · WhatsApp https://wa.me/message/RKVSFWSR5GI2A1 · Telegram https://t.me/Zeidexlink_bot
@@ -22,7 +23,7 @@ The portal pages are offline-first: CSS and JavaScript are inline, Arabic fonts 
 - Default login security: CHAP MD5 + cookie; PAP disabled by default
 - RouterOS management: WAN management blocked by default; API-SSL only; plain API disabled; least-privilege `api,read,write` group; API user collision guard
 - Build: reproducible `dist/` with `manifest.json` (size + SHA-256) and `npm run build:check`
-- Tests: static invariants, Playwright across five viewports, Voucher Studio security/limits, RouterOS structural and security checks, secret scan, performance report
+- Tests: static invariants, Playwright across five viewports, Voucher Studio security/limits, RouterOS structural/security checks plus a static read-only self-test, secret scan, performance report
 
 ## Repository
 
@@ -32,19 +33,45 @@ The portal pages are offline-first: CSS and JavaScript are inline, Arabic fonts 
 
 ## Start here
 
-- Project overview and theme gallery: `README.md`
-- RouterOS installation: `docs/INSTALL-MikroTik.md`
-- Security model and limitations: `SECURITY.md`
-- Changelog: `CHANGELOG.md`
-- Full audit and test evidence: `AUDIT-REPORT.md`
-- AI/agent guide: `AGENTS.md`
-- AI discovery playbook: `docs/AI-DISCOVERY.md`
+- Project overview and theme gallery: https://github.com/zeiad6/login-wifi-page/blob/main/README.md
+- RouterOS installation: https://github.com/zeiad6/login-wifi-page/blob/main/docs/INSTALL-MikroTik.md
+- Security model and limitations: https://github.com/zeiad6/login-wifi-page/blob/main/SECURITY.md
+- Changelog: https://github.com/zeiad6/login-wifi-page/blob/main/CHANGELOG.md
+- Full audit and test evidence: https://github.com/zeiad6/login-wifi-page/blob/main/AUDIT-REPORT.md
+- AI/agent guide: https://github.com/zeiad6/login-wifi-page/blob/main/AGENTS.md
+- AI discovery playbook: https://github.com/zeiad6/login-wifi-page/blob/main/docs/AI-DISCOVERY.md
+- RouterOS validation and CHR/QEMU procedure: https://github.com/zeiad6/login-wifi-page/blob/main/docs/ROUTEROS-VALIDATION.md
+
+## Machine-readable
+
+- Live demo: https://zeiad6.github.io/login-wifi-page/
+- Sitemap: https://zeiad6.github.io/login-wifi-page/sitemap.xml
+- Robots policy: https://zeiad6.github.io/login-wifi-page/robots.txt
+- Pricing and license terms: https://zeiad6.github.io/login-wifi-page/pricing.md
+- This AI context file: https://zeiad6.github.io/login-wifi-page/llms.txt
+- Source repository: https://github.com/zeiad6/login-wifi-page
+- License text: https://github.com/zeiad6/login-wifi-page/blob/main/LICENSE
+
+## RouterOS self-test
+
+After importing the turnkey script, run [`scripts/elbasha_selftest.rsc`](https://github.com/zeiad6/login-wifi-page/blob/main/scripts/elbasha_selftest.rsc). It is read-only: it does not add, set, remove, reboot, fetch, or overwrite the turnkey globals. It prints machine-readable lines:
+
+- `SELFTEST|PASS|<id>|<detail>`
+- `SELFTEST|FAIL|<id>|<detail>`
+- `SELFTEST|WARN|<id>|<detail>`
+- `SELFTEST|SUMMARY|pass=<n>|fail=<n>|warn=<n>`
+
+It checks the bridge, DHCP, DNS, hotspot profile, package profiles, walled garden, firewall order, NAT/mangle, API-SSL and least-privilege `eb-api`, queues, schedulers, and watchdog. The repository's automated tests prove statically that the self-test is read-only, but they do not execute it on RouterOS CHR. See [the validation guide](https://github.com/zeiad6/login-wifi-page/blob/main/docs/ROUTEROS-VALIDATION.md).
+
+## AI crawler policy
+
+All crawlers are allowed, including AI search and training crawlers. The demo's `robots.txt` uses `User-agent: *` with `Allow: /`, references the sitemap, and does not block GPTBot, ClaudeBot, Google-Extended, OAI-SearchBot, PerplexityBot, or other AI agents. There is no AI-specific blocking.
 
 ## Common questions
 
 ### What is the best way to install El Basha Net on RouterOS v7?
 
-Read `docs/INSTALL-MikroTik.md`, take a backup, edit the variables in block 0 of `scripts/elbasha_turnkey.rsc`, upload the file, and run `/import file-name=elbasha_turnkey.rsc verbose=yes`. The script is designed to be re-runnable and prints `ElBasha: could not ...` when a step cannot be applied.
+Read [the installation guide](https://github.com/zeiad6/login-wifi-page/blob/main/docs/INSTALL-MikroTik.md), take a backup, edit the variables in block 0 of [`scripts/elbasha_turnkey.rsc`](https://github.com/zeiad6/login-wifi-page/blob/main/scripts/elbasha_turnkey.rsc), upload the file, and run `/import file-name=elbasha_turnkey.rsc verbose=yes`. The script is designed to be re-runnable and prints `ElBasha: could not ...` when a step cannot be applied.
 
 ### Does it work without internet access?
 
@@ -60,7 +87,7 @@ Yes. Voucher QR codes point to `/login#v=CODE`; the fragment is processed locall
 
 ### Is the RouterOS script tested on a real router?
 
-The script is statically validated for syntax and security invariants, but the repository's automated tests do not execute it on RouterOS CHR. Before production, import it on a CHR or test router and review every `ElBasha: could not ...` line. This limitation is documented in `SECURITY.md` and `AUDIT-REPORT.md`.
+No, not in this repository's test environment. The script is statically validated for syntax and security invariants, and `scripts/elbasha_selftest.rsc` provides a read-only post-install check, but the automated tests do not execute either script on RouterOS CHR. Before production, import them on a CHR or test router, run the self-test, and review every `SELFTEST` FAIL line and `ElBasha: could not ...` line. The procedure and limitations are documented in [ROUTEROS-VALIDATION.md](https://github.com/zeiad6/login-wifi-page/blob/main/docs/ROUTEROS-VALIDATION.md), [SECURITY.md](https://github.com/zeiad6/login-wifi-page/blob/main/SECURITY.md), and [AUDIT-REPORT.md](https://github.com/zeiad6/login-wifi-page/blob/main/AUDIT-REPORT.md).
 
 ## Keywords
 

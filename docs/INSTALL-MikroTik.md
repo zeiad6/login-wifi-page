@@ -79,6 +79,25 @@
 
 > **إعادة التشغيل آمنة:** لا يحذف كروت `/ip hotspot user` ولا بروفايلاتها، ويستبدل فقط قواعده التي تحمل التعليق `ElBasha:`. الجدولة تُستبدل بالأسماء الدقيقة `eb-backup`/`eb-cleanup`/`eb-weekly-reboot` فقط، ولا تمس أي جدولة أخرى.
 
+### التحقق بعد التركيب (فحص ذاتي)
+
+بعد ظهور `ElBasha: setup finished`، ارفع `scripts/elbasha_selftest.rsc` إلى Files وشغّله:
+
+```
+/import file-name=elbasha_selftest.rsc verbose=yes
+```
+
+الفحص **للقراءة فقط**: لا يضيف ولا يعدّل ولا يحذف أي إعداد، ولا يعيد تشغيل الراوتر. يطبع سطوراً مثل:
+
+```
+SELFTEST|PASS|<id>|<detail>
+SELFTEST|FAIL|<id>|<detail>
+SELFTEST|WARN|<id>|<detail>
+SELFTEST|SUMMARY|pass=<n>|fail=<n>|warn=<n>
+```
+
+راجع كل سطر `FAIL` قبل الإنتاج؛ `WARN` اختلاف يستحق المراجعة لكنه لا يمنع التشغيل. الدليل الكامل، بما فيه التحقق على CHR/QEMU والحدود المعروفة، في [`docs/ROUTEROS-VALIDATION.md`](ROUTEROS-VALIDATION.md).
+
 ### ملاحظات أمان مهمة
 
 - **PAP مغلق افتراضياً.** الدخول عبر CHAP MD5 فقط. لا تفتح `ebAllowPap` إلا لأجهزة قديمة لا تكمل CHAP، واعلم أن رقم الكرت سيُرسل نصاً على HTTP.
@@ -89,7 +108,7 @@
 - **لا تفتح PAP افتراضياً.** `ebAllowPap=false`. عند الضرورة المؤقتة، فعّله ثم أرجعه `false` بعد انتهاء الحاجة.
 - **النسخ الاحتياطي اليومي** يحتوي كلمات سر الكروت (`show-sensitive`) داخل فلاش الراوتر. نزّله إلى جهاز آمن، ولا تشاركه.
 
-> **حدود التحقق:** السكربت روجع بنيوياً وأمنياً عبر `npm run check:rsc`، لكنه لم يُنفَّذ على RouterOS CHR في هذه البيئة. بعد أول `/import` راجع كل سطر `ElBasha: could not ...`، واختبر الدخول/الخروج على هاتف حقيقي. لا تعتمد على «نجاح الاستيراد» وحده كدليل على سلامة كل قاعدة.
+> **حدود التحقق:** السكربت روجع بنيوياً وأمنياً عبر `npm run check:rsc`، والفحص الذاتي روجع بشكل ساكن عبر `npm run test:routeros`، لكن أياً منهما لم يُنفَّذ على RouterOS CHR في هذه البيئة. بعد أول `/import` شغّل `elbasha_selftest.rsc`، راجع كل سطر `SELFTEST` من نوع FAIL وكل سطر `ElBasha: could not ...`، واختبر الدخول/الخروج على هاتف حقيقي. لا تعتمد على «نجاح الاستيراد» وحده كدليل على سلامة كل قاعدة. الدليل: [`ROUTEROS-VALIDATION.md`](ROUTEROS-VALIDATION.md).
 
 ---
 

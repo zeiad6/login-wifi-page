@@ -13,6 +13,8 @@ El Basha Net is a MikroTik RouterOS v7 hotspot captive portal project:
   active theme, copied by `scripts/switch-theme.mjs`.
 - `vouchers/vouchers.html` — browser-only voucher generator (Voucher Studio).
 - `scripts/elbasha_turnkey.rsc` — idempotent RouterOS v7 network setup.
+- `scripts/elbasha_selftest.rsc` — read-only post-install RouterOS self-test.
+- `docs/ROUTEROS-VALIDATION.md` — real-router and CHR/QEMU validation steps.
 - `scripts/build.mjs` — minifies/copies the portal into `dist/` and writes a
   SHA-256 manifest.
 - `tests/` — static, Playwright, and Voucher Studio test suites.
@@ -23,9 +25,10 @@ El Basha Net is a MikroTik RouterOS v7 hotspot captive portal project:
 ```bash
 npm ci                 # reproducible install
 npm run lint           # ESLint for scripts and tests
-npm run check:rsc      # RouterOS syntax + security invariants
+npm run check:rsc      # RouterOS syntax + security invariants (turnkey + selftest)
 npm run check:secrets  # repository secret scan
-npm run test:static    # static HTML/CSS/JS/theme/manifest checks
+npm run test:routeros  # static proof the RouterOS self-test is read-only
+npm run test:static    # static HTML/CSS/JS/theme/manifest + RouterOS checks
 npm run test:e2e       # Playwright themes + Voucher Studio
 npm test               # static + e2e
 npm run build          # build dist/ and validate
@@ -81,6 +84,10 @@ Playwright-bundled browser.
     RTL ticker with a pause control, `aria-pressed` state, and a
     `prefers-reduced-motion` fallback. Keep it inline and offline; do not replace
     it with a third-party script or an iframe.
+14. **The RouterOS self-test is read-only.** `scripts/elbasha_selftest.rsc` must
+    never call `add`, `set`, `remove`, `reboot`, `:execute`, `:import`, or
+    `/tool fetch` on a configuration menu, and must not overwrite the globals
+    created by `elbasha_turnkey.rsc`. `tests/routeros.test.mjs` enforces this.
 
 ## Theme editing
 

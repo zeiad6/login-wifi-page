@@ -12,6 +12,9 @@ on:
       - 'assets/**'
       - 'gallery.html'
       - 'LICENSE'
+      - 'llms.txt'
+      - 'pricing.md'
+      - 'docs/AI-DISCOVERY.md'
       - 'scripts/build-demo.mjs'
       - 'scripts/theme-kit/**'
       - '.github/workflows/pages.yml'
@@ -41,6 +44,13 @@ jobs:
           test -f _site/gallery.html
           test -f _site/vouchers/vouchers.html
           test -f _site/LICENSE
+          test -f _site/robots.txt
+          test -f _site/sitemap.xml
+          test -f _site/llms.txt
+          test -f _site/pricing.md
+          grep -q 'Sitemap: https://zeiad6.github.io/login-wifi-page/sitemap.xml' _site/robots.txt
+          test "$(grep -c '<loc>' _site/sitemap.xml)" -eq 55
+          grep -q 'rel="canonical"' _site/index.html
           test ! -L _site/themes/luxury-gold/fonts
           for t in apple-clean aurora-glass cyberpunk holographic-future luxury-gold neo-brutalist nordic-studio obsidian-pro ocean-pulse oled-matrix riyadh-vision spatial-glass swiss-minimal; do
             test -f "_site/themes/$t/login.html"

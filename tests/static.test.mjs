@@ -404,4 +404,81 @@ test('the live demo build is isolated, documented and has no unresolved RouterOS
   assert.match(landing, /Content-Security-Policy/);
   assert.match(landing, /script-src 'none'/);
   assert.match(await read('_site/gallery.html'), /\$\(error\)/, 'demo gallery must keep its explanatory RouterOS token');
+
+  const demoBase = 'https://zeiad6.github.io/login-wifi-page/';
+  const demoLastMod = '2026-11-27';
+
+  const robots = await read('_site/robots.txt');
+  assert.match(robots, /^User-agent: \*$/m, 'robots.txt: wildcard group');
+  assert.match(robots, /^Allow: \/$/m, 'robots.txt: allow all');
+  assert.doesNotMatch(robots, /^Disallow:\s*\//m, 'robots.txt: must not block paths');
+  assert.ok(robots.includes(`Sitemap: ${demoBase}sitemap.xml`), 'robots.txt: sitemap reference');
+
+  const sitemap = await read('_site/sitemap.xml');
+  assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
+  assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+  assert.match(sitemap, /<\/urlset>\s*$/);
+  assert.doesNotMatch(sitemap, /&(?!amp;|lt;|gt;|quot;|apos;)/, 'sitemap.xml: unescaped ampersand');
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  assert.equal(locs.length, 55, 'sitemap.xml: exactly 55 URLs');
+  assert.equal(new Set(locs).size, 55, 'sitemap.xml: duplicate URL');
+  for (const loc of locs) {
+    assert.ok(loc.startsWith(demoBase), `sitemap.xml: absolute URL ${loc}`);
+    const relative = loc.slice(demoBase.length);
+    assert.ok(relative.length > 0, `sitemap.xml: empty path ${loc}`);
+    assert.ok(exists(`_site/${relative}`), `sitemap.xml: missing file ${relative}`);
+  }
+  for (const relative of ['index.html', 'gallery.html', 'vouchers/vouchers.html']) {
+    assert.ok(locs.includes(`${demoBase}${relative}`), `sitemap.xml: missing ${relative}`);
+  }
+  for (const theme of THEMES) {
+    for (const page of PAGES) {
+      assert.ok(locs.includes(`${demoBase}themes/${theme}/${page}.html`), `sitemap.xml: missing ${theme}/${page}`);
+    }
+  }
+  assert.equal(
+    (sitemap.match(new RegExp(`<lastmod>${demoLastMod}</lastmod>`, 'g')) || []).length,
+    55,
+    'sitemap.xml: lastmod on every URL'
+  );
+
+  const demoLlms = await read('_site/llms.txt');
+  const pricing = await read('_site/pricing.md');
+  for (const [file, text] of [['_site/llms.txt', demoLlms], ['_site/pricing.md', pricing]]) {
+    assert.doesNotMatch(text, /\$\([a-z][a-z0-9-]*\)/, `${file}: RouterOS placeholder`);
+  }
+  assert.match(demoLlms, /## Machine-readable/);
+  for (const endpoint of ['sitemap.xml', 'robots.txt', 'pricing.md', 'llms.txt']) {
+    assert.ok(demoLlms.includes(`${demoBase}${endpoint}`), `llms.txt: missing ${endpoint}`);
+  }
+  assert.match(demoLlms, /All crawlers are allowed/i);
+  for (const match of demoLlms.matchAll(/\]\(([^)]+)\)/g)) {
+    assert.match(match[1], /^https?:\/\//, `llms.txt: relative link ${match[1]}`);
+  }
+  assert.match(pricing, /El Basha Net License 1\.0/);
+  assert.match(pricing, /no paid tiers/i);
+
+  const metaPages = [
+    ['_site/index.html', `${demoBase}index.html`],
+    ['_site/gallery.html', `${demoBase}gallery.html`],
+    ['_site/themes/luxury-gold/login.html', `${demoBase}themes/luxury-gold/login.html`],
+    ['_site/vouchers/vouchers.html', `${demoBase}vouchers/vouchers.html`]
+  ];
+  for (const [file, expectedCanonical] of metaPages) {
+    const html = await read(file);
+    const canonicals = [...html.matchAll(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi)];
+    assert.equal(canonicals.length, 1, `${file}: exactly one canonical`);
+    const href = canonicals[0][0].match(/\bhref=["']([^"']+)["']/i);
+    assert.ok(href, `${file}: canonical href`);
+    assert.equal(href[1], expectedCanonical, `${file}: canonical URL`);
+    assert.match(html, /<meta\s+property=["']og:title["']\s+content=["'][^"']+["']/i, `${file}: og:title`);
+    const ogImage = html.match(/<meta\s+property=["']og:image["']\s+content=["']([^"']+)["']/i);
+    assert.ok(ogImage, `${file}: og:image`);
+    assert.ok(ogImage[1].startsWith(demoBase), `${file}: absolute og:image`);
+    assert.ok(exists(`_site/${ogImage[1].slice(demoBase.length)}`), `${file}: og:image target`);
+    assert.match(html, /<meta\s+name=["']twitter:card["']\s+content=["']summary_large_image["']/i, `${file}: twitter:card`);
+  }
+  assert.match(login, /<title>[^<]*شامبانيا فاخر[^<]*<\/title>/, 'theme page title includes the Arabic theme name');
+  assert.match(login, /<meta\s+name=["']description["']\s+content=["'][^"']*شامبانيا فاخر/i, 'theme page description includes the Arabic theme name');
+  assert.doesNotMatch(login, /<meta\s+name=["']robots["'][^>]*noindex/i, 'demo theme page must be indexable');
 });

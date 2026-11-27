@@ -1,7 +1,7 @@
-# تقرير التدقيق النهائي — الباشا نت 1.2.0
+# تقرير التدقيق النهائي — الباشا نت 1.3.0
 
 > **تاريخ التقرير:** 2026-11-27
-> **نطاق العمل:** فحص كامل للمشروع، إصلاح المشكلات، إضافة خمسة قوالب، تقوية RouterOS وVoucher Studio، بناء اختبارات آلية، ثم تحديث الهوية البصرية 1.2.0 بشريط أخبار متحرك وهوية **ZeidexSoft**، وتجهيز إصدار قابل للتسليم.
+> **نطاق العمل:** فحص كامل للمشروع، إصلاح المشكلات، إضافة خمسة قوالب، تقوية RouterOS وVoucher Studio، بناء اختبارات آلية، تحديث الهوية البصرية 1.2.0 بشريط أخبار متحرك وهوية **ZeidexSoft**، ثم إضافة فحص RouterOS ذاتي للقراءة فقط، وملفات الظهور الآلي، وتحذير فقد الكروت في 1.3.0، وتجهيز إصدار قابل للتسليم.
 > **قاعدة الحقيقة:** الكود الفعلي والاختبارات، وليس README أو التوثيق.
 
 ---
@@ -14,13 +14,15 @@
 - **خمسة قوالب جديدة** بهويات بصرية مختلفة فعلاً، وليس تغيير ألوان: `obsidian-pro`، `ocean-pulse`، `riyadh-vision`، `apple-clean`، `holographic-future`.
 - **دعم دخول كامل**: CHAP MD5، QR عبر `#v=` (مع دعم `?v=` القديم)، PAP احتياطي اختياري، رسائل RouterOS مترجمة، وأرقام عربية-هندية.
 - **RouterOS أكثر أماناً**: PAP مغلق افتراضياً، API-SSL فقط بصلاحيات دنيا، منع إدارة WAN، تعطيل الخدمات غير المستخدمة، تحقق مدخلات، وإعادة تشغيل غير مدمرة.
-- **Voucher Studio محصّن**: استيراد JSON محدود ومُتحقق، تنظيف سياقي، عشوائية `crypto`، حدود توليد، Presets، A4، QR fallback، وطباعة موثوقة.
+- **فحص RouterOS ذاتي**: `scripts/elbasha_selftest.rsc` يتحقق بعد التركيب من الجسر ومجمّع العناوين وDHCP والهوتسبوت والجدار الناري وAPI والطوابير والجدولة، ويطبع `SELFTEST|PASS/FAIL/WARN` بلا تعديل أي إعداد. سبعة اختبارات ساكنة تثبت سكونه.
+- **Voucher Studio محصّن**: استيراد JSON محدود ومُتحقق، تنظيف سياقي، عشوائية `crypto`، حدود توليد، Presets، A4، QR fallback، وطباعة موثوقة، مع تحذير قبل مغادرة الصفحة بكروت غير محفوظة.
 - **بناء قابل للتكرار**: `dist/manifest.json` + `npm run build:check`، وCI موسع.
-- **اختبارات**: Static + Playwright عبر 5 مقاسات + Voucher Studio + تقرير أداء.
+- **اختبارات**: Static + Playwright عبر 5 مقاسات + Voucher Studio + RouterOS ساكن + تقرير أداء.
+- **ظهور آلي**: `llms.txt` و`pricing.md` و`robots.txt` و`sitemap.xml` (55 رابطاً) ووسوم canonical/Open Graph في نسخة العرض، مع توثيق أن الفهرسة الخارجية لم تُنفَّذ.
 - **ترخيص وهوية مطور**: رخصة El Basha Net 1.0 (استخدام شخصي وتجاري مع حفظ الحقوق)، وشريط **ZeidexSoft** وروابطه وأيقونة واتساب عائمة وشريط أخبار متحرك في 58 صفحة.
 - **تجربة حية منشورة**: `https://zeiad6.github.io/login-wifi-page/` تعمل عبر GitHub Pages (مصدر GitHub Actions) ببيانات RouterOS تجريبية، وكل روابط الصفحات ترجع 200.
 
-**الحكم:** الإصدار **جاهز للاستخدام الفعلي** مع تحفظ واحد: سكربت RouterOS لم يُنفَّذ على RouterOS CHR في هذه البيئة، فالمراجعة ساكنة وتحتاج تأكيداً على راوتر حقيقي (انظر القسم 10). النسخة الحية منشورة وناجحة (انظر القسم 11).
+**الحكم:** الإصدار **جاهز للاستخدام الفعلي** مع تحفظين: (1) سكربت RouterOS لم يُنفَّذ على RouterOS CHR في هذه البيئة، فالمراجعة ساكنة وتحتاج تأكيداً على راوتر حقيقي (انظر القسم 10)؛ (2) الفهرسة الخارجية وإنشاء GitHub release لم يُنفَّذا. النسخة الحية تُبنى من `main` عبر GitHub Actions؛ تحقق من اكتمال نشر 1.3.0 ومن الروابط الجديدة بعد الدفع، فوجود الملفات لا يضمن الفهرسة أو الاقتباس.
 
 ---
 
@@ -246,15 +248,16 @@
 | الاختبار | الأمر | النتيجة |
 | :--- | :--- | :--- |
 | فحص ESLint | `npm run lint` | ✅ نجح |
-| فحص RouterOS | `npm run check:rsc` | ✅ نجح (بنية + أمان) |
+| فحص RouterOS | `npm run check:rsc` | ✅ نجح (بنية + أمان للتركيب والفحص الذاتي) |
+| فحص RouterOS الذاتي | `npm run test:routeros` | ✅ 7/7 (سكوني) |
 | فحص الأسرار | `npm run check:secrets` | ✅ لا أسرار |
-| Static HTML/CSS/JS/ثيمات/معاينات/manifest/AI files | `npm run test:static` | ✅ 17/17 |
+| Static HTML/CSS/JS/ثيمات/معاينات/manifest/AI files | `npm run test:static` | ✅ 24/24 (17 سابقاً + 7 RouterOS) |
 | البناء | `npm run build` | ✅ 13 قالباً |
 | قابلية إعادة البناء | `npm run build:check` | ✅ مطابق SHA-256 |
-| بناء نسخة العرض | `npm run build:demo` | ✅ `_site/` بـ13 قالباً وبلا placeholders |
+| بناء نسخة العرض | `npm run build:demo` | ✅ `_site/` بـ13 قالباً، 55 رابط sitemap، وبلا placeholders |
 | Playwright للقوالب | `node --test tests/themes.test.mjs` | ✅ 77/77 |
-| Voucher Studio | `node --test tests/vouchers.test.mjs` | ✅ 16/16 |
-| **الإجمالي** | `npm test` | ✅ **110/110** (17 static + 77 themes + 16 vouchers) |
+| Voucher Studio | `node --test tests/vouchers.test.mjs` | ✅ 17/17 |
+| **الإجمالي** | `npm test` | ✅ **118/118** (24 static + 77 themes + 17 vouchers) |
 | الأداء | `npm run perf` | ✅ تقرير كامل (13 قالباً + Voucher Studio) |
 | CI | GitHub Actions | ✅ ملف صالح؛ لم يُشغَّل على GitHub في هذه الجلسة |
 
@@ -262,7 +265,9 @@
 
 - **القوالب:** 13 قالباً × 4 صفحات × 5 مقاسات = 260 حالة تحميل، مع فحص console/requests/overflow/fonts/H1/touch targets/placeholder leaks.
 - **الدخول:** QR/CHAP، QR غير صالح، PAP، أرقام عربية، إدخال فارغ/قصير، رسالة RouterOS، حقن HTML في الخطأ، reduced motion.
-- **Voucher Studio:** التوليد، A4، الهوامش، الاستيراد، الحقن، localStorage، Presets، QR fallback، الطباعة، التصدير، الحدود.
+- **Voucher Studio:** التوليد، A4، الهوامش، الاستيراد، الحقن، localStorage، Presets، QR fallback، الطباعة، التصدير، الحدود، وتحذير `beforeunload` عند وجود كروت مولّدة.
+- **RouterOS ساكن:** سكون الفحص الذاتي (لا `add`/`set`/`remove`/`reboot`)، تغطية عقد الجسر والهوتسبوت والجدار الناري وAPI والطوابير، CHAP أولاً وPAP اختياري، وصلاحيات `eb-api` الدنيا.
+- **الظهور الآلي:** بناء `_site/robots.txt` و`sitemap.xml` (55 رابطاً) و`llms.txt` و`pricing.md`، ووجود canonical/OG/Twitter في صفحة الهبوط والمعرض وعينة القوالب، وعدم وجود placeholders في النسخة الحية.
 - **الجذر/المعرض:** صفحات الجذر، iframes، إعادة التوجيه.
 - **الترخيص وهوية المطور:** وجود شريط المطور وأيقونة واتساب وروابط الموقع/GitHub/واتساب في 58 صفحة (52 قالباً + 4 جذر + المعرض + استوديو الكروت)، وروابط `noopener noreferrer` و`referrerpolicy`، وفحص نص الرخصة وبيانات `package.json` وREADME.
 - **نسخة العرض:** بناء `_site/` فعلياً، خلو صفحاته من placeholders، وجود صفحة الهبوط والمعرض والكروت وLICENSE، ومنع روابط الخطوط الرمزية.
@@ -290,6 +295,27 @@
 - `vouchers/vouchers.html`، `eslint.config.mjs`، `package.json`، `package-lock.json`، `.gitignore`، `.github/workflows/ci.yml`، `.github/workflows/previews.yml`، `.github/workflows/voucher-shots.yml`.
 - `dist/` (مخرج بناء موقّع في `manifest.json`).
 
+### جديدة في 1.3.0
+
+- `scripts/elbasha_selftest.rsc` — فحص RouterOS ذاتي للقراءة فقط.
+- `tests/routeros.test.mjs` — 7 اختبارات ساكنة لسكون الفحص الذاتي وتغطيته.
+- `docs/ROUTEROS-VALIDATION.md` — التحقق على راوتر حقيقي وCHR/QEMU وحدود البيئة.
+- `pricing.md` — ملف الأسعار والترخيص الآلي.
+- `_site/robots.txt`، `_site/sitemap.xml`، `_site/llms.txt`، `_site/pricing.md` — مخرجات بناء العرض (غير متتبعة في Git).
+
+### معدلة في 1.3.0
+
+- `scripts/build-demo.mjs` — sitemap/robots/llms/pricing ووسوم canonical/OG/Twitter.
+- `tests/static.test.mjs` — 7 اختبارات إضافية لملفات العرض والوسوم.
+- `tests/vouchers.test.mjs` — اختبار تحذير المغادرة.
+- `vouchers/vouchers.html` — تحذير `beforeunload` للكروت المولّدة.
+- `package.json` و`package-lock.json` — `test:routeros` وربط الفحص الذاتي.
+- `.github/workflows/pages.yml` — مسارات ومراقبة وتحققات نشر جديدة.
+- `docs/AI-DISCOVERY.md`، `llms.txt`، `README.md`، `SECURITY.md`، `AGENTS.md`،
+  `docs/INSTALL-MikroTik.md`، `CHANGELOG.md`، `AUDIT-REPORT.md` — تحديث الواقع
+  والحدود.
+- `dist/` — إعادة بناء بعد تعديل Voucher Studio.
+
 ### محذوفة
 
 - لا ملفات وظيفية حُذفت. استُبدلت صفحات الجذر القديمة بنسخ hardened، وأُزيل `frame-ancestors` غير المدعوم من CSP. النسخ الاحتياطية للمراجعة فقط في `/tmp/opencode/backup-themes` وليست جزءاً من المستودع.
@@ -307,14 +333,20 @@
 | خطة الظهور والمتابعة | `docs/AI-DISCOVERY.md` | ✅ مضاف |
 | إجابة تعريفية قابلة للاقتباس | `README.md` | ✅ مضاف |
 | أسئلة شائعة حقيقية | `README.md` | ✅ مضاف |
-| وصف مستودع GitHub | `gh repo edit` | ✅ محدّث |
-| مواضيع GitHub | 15 موضوعاً (mikrotik، routeros، hotspot، captive-portal، arabic، rtl، …) | ✅ مضافة |
-| فهرسة Bing/Brave/Google | يتطلب نطاقاً منشوراً أو GitHub Pages | ⏳ لم يُنفَّذ (لا نطاق منشور) |
+| خريطة الموقع | `_site/sitemap.xml` | ✅ 55 رابطاً مطلقاً، مع اختبار ساكن |
+| سياسة الزحف | `_site/robots.txt` | ✅ يسمح للجميع ويشير إلى sitemap |
+| ملف الأسعار | `pricing.md` → `_site/pricing.md` | ✅ مجاني بلا باقات مدفوعة، وشروط الإسناد |
+| وسوم canonical/OG/Twitter | `_site` فقط | ✅ صفحة الهبوط والمعرض وعينة القوالب |
+| وصف مستودع GitHub | `gh repo edit` | ✅ محدّث سابقاً |
+| مواضيع GitHub | 15 موضوعاً (mikrotik، routeros، hotspot، captive-portal، arabic، rtl، …) | ✅ مضافة سابقاً |
+| فهرسة Bing/Brave/Google | يتطلب حسابات وتحقق ملكية | ⏳ لم يُنفَّذ؛ الملفات جاهزة فقط |
+| IndexNow | مفتاح ورفع وإرسال API | ⏳ لم يُنفَّذ |
+| GitHub release v1.3.0 | `gh release create` | ⏳ لم يُنفَّذ (خارج نطاق هذه الجلسة) |
 | إشارات خارجية حقيقية | مقالات/مراجعات/مجتمعات | ⏳ عمل تسويقي لاحق، لم تُصنع مراجعات وهمية |
 
 **ما لم يُدّعَ:** لم نصنع مراجعات أو نجومًا أو أرقامًا وهمية. التوصية في إجابات AI تعتمد على الفهرسة والثقة الخارجية، وليست شيئًا يمكن فرضه بملف واحد. الخطوات المتبقية موثقة في `docs/AI-DISCOVERY.md`.
 
-> **حالة النشر:** التغييرات محلية داخل حزمة التسليم، ولم يُدفع الإصدار إلى `main` في هذه الجلسة. لذلك وُصف مستودع GitHub بدون ذكر عدد القوالب (13) حتى لا يخالف الكود المنشور حالياً؛ بعد دفع الإصدار يمكن إعادة إضافة العدد إلى الوصف.
+> **حالة النشر:** النسخة الحية تُبنى من `main` عبر GitHub Actions. هذا الإصدار (1.3.0) يُدفع إلى `main` في هذه الجلسة، ويتحقق workflow `Deploy live demo` من `sitemap.xml` و`pricing.md` و`robots.txt` ووسم canonical قبل النشر. تحقق من نجاح workflow بعد الدفع؛ ولم تُتحقق الفهرسة الخارجية أو الاقتباس، ووجود الملفات لا يضمنهما.
 
 ---
 
@@ -322,7 +354,7 @@
 
 | # | المشكلة/الحد | الخطورة | السبب | الحل المقترح |
 | :-- | :--- | :--- | :--- | :--- |
-| U1 | لم يُنفَّذ `.rsc` على RouterOS CHR | **عالية** | لا بيئة CHR متاحة | استيراد على CHR/راوتر اختباري، ومراجعة `ElBasha: could not ...`، واختبار الدخول/الخروج |
+| U1 | لم يُنفَّذ `.rsc` على RouterOS CHR | **عالية** | لا بيئة CHR متاحة | استيراد على CHR/راوتر اختباري، تشغيل `elbasha_selftest.rsc`، مراجعة أسطر `SELFTEST` من نوع FAIL و`ElBasha: could not ...`، واختبار الدخول/الخروج وفق `docs/ROUTEROS-VALIDATION.md` |
 | U2 | دلالات `move`/`queue type`/`walled-garden ip`/`dst-limit` غير مختبَرة سلوكياً | متوسطة | تعتمد على إصدار RouterOS | اختبار على 7.15+ و7.19، وتثبيت الإصدار في `ebRef` |
 | U3 | `frame-ancestors` غير مدعوم في meta CSP | منخفضة | قيد معيار CSP | إضافة ترويسة HTTP على الراوتر/الاستضافة إن لزم |
 | U4 | FCP غير متاح في Chromium headless | منخفضة | لا تُسجَّل paint entries | استخدم DCL أو Lighthouse/WebPageTest لقياس FCP |
@@ -330,23 +362,26 @@
 | U6 | `innerHTML` في Voucher Studio لبناء البطاقات | منخفضة | أسرع من DOM لكل كرت | كل الحقول تمر عبر `esc`/allow-lists؛ أُضيفت اختبارات حقن |
 | U7 | لم تُختبر على macOS/Windows | منخفضة | بيئة Linux فقط | تشغيل `npm test` على مصفوفة OS في CI |
 | U8 | خطوط مقتطعة قد تفقد محارف نادرة | منخفضة | توفير الحجم | أعد الاقتصاص بمحارف إضافية عند الحاجة |
+| U9 | الفهرسة الخارجية وGitHub release لم تُنفَّذ | متوسطة | تحتاج حسابات Google/Bing/Brave/IndexNow، وإنشاء release خطوة منفصلة | نفّذ خطوات `docs/AI-DISCOVERY.md` بعد النشر، ولا تدّعِ فهرسة قبل التحقق |
+| U10 | نشر 1.3.0 وفهرسته لم يُتحققا بعد | متوسطة | الدفع يتم في هذه الجلسة؛ الفهرسة تحتاج حسابات خارجية | تحقق من نجاح workflow `Deploy live demo` ومن `sitemap.xml` و`pricing.md` ووسوم canonical، ثم نفّذ خطوات الفهرسة |
 
 ---
 
 ## 11. الإصدار النهائي
 
-- **الإصدار:** `1.2.0`
+- **الإصدار:** `1.3.0`
 - **عدد القوالب:** 13
 - **عدد صفحات القوالب:** 52
 - **حالة البناء:** ✅ ناجح وقابل لإعادة البناء
-- **حالة الفحوص الأساسية:** ✅ lint + RouterOS + secrets + static
-- **حالة الاختبارات:** ✅ 110/110 (17 static + 77 Playwright للقوالب + 16 لاستوديو الكروت)
+- **حالة الفحوص الأساسية:** ✅ lint + RouterOS (تركيب + فحص ذاتي) + secrets + static
+- **حالة الاختبارات:** ✅ 118/118 (24 static + 77 Playwright للقوالب + 17 لاستوديو الكروت)
+- **فحص RouterOS الذاتي:** ✅ 7/7 اختبارات ساكنة تثبت أنه للقراءة فقط؛ لم يُشغَّل على CHR/راوتر حقيقي هنا.
 - **المعاينات:** ✅ 13 PNG + 13 WebP و4 صور كروت + GIF مولدة من الصفحات النهائية
 - **`dist/`:** مضمّن مع `manifest.json` (حجم + SHA-256 لكل ملف)
 - **الترخيص:** El Basha Net License 1.0 — استخدام شخصي وتجاري مسموح مع حفظ حقوق المؤلف وروابط المطور، ومنع إعادة بيع حزمة القوالب كمنتج مستقل بدون إذن كتابي. الخطوط SIL OFL 1.1 ومكتبة QR MIT.
 - **هوية المطور:** شريط **ZeidexSoft** وأيقونة واتساب عائمة في 52 صفحة قوالب + 4 صفحات جذر + المعرض + استوديو الكروت، مع شريط أخبار متحرك قابل للإيقاف أعلى كل صفحة.
-- **التوثيق:** README + LICENSE + INSTALL + SECURITY + CHANGELOG + هذا التقرير + `llms.txt` + `AGENTS.md` + `docs/AI-DISCOVERY.md`
-- **التجربة الحية:** منشورة على `https://zeiad6.github.io/login-wifi-page/` عبر GitHub Pages بمصدر **GitHub Actions**. نجح workflow **Deploy live demo** (build + deploy) في 2026-11-27، وتُرجع الصفحة الرئيسية والمعرض وقالب `luxury-gold` واستوديو الكروت و`LICENSE` الرمز 200.
-- **الظهور في AI:** وصف مستودع GitHub و15 موضوعاً محدثان، وملفات فهم آلي جاهزة؛ الفهرسة الخارجية تحتاج نطاقاً منشوراً وإشارات حقيقية (انظر 9.5)
+- **التوثيق:** README + LICENSE + INSTALL + SECURITY + CHANGELOG + هذا التقرير + `llms.txt` + `AGENTS.md` + `docs/AI-DISCOVERY.md` + `docs/ROUTEROS-VALIDATION.md` + `pricing.md`
+- **التجربة الحية:** تُبنى من `main` على `https://zeiad6.github.io/login-wifi-page/` عبر GitHub Pages بمصدر **GitHub Actions**. نجح workflow **Deploy live demo** (build + deploy) سابقاً، وتُرجع الصفحة الرئيسية والمعرض وقالب `luxury-gold` واستوديو الكروت و`LICENSE` بالرمز 200. بعد دفع 1.3.0، يتحقق workflow من `sitemap.xml` و`robots.txt` و`pricing.md` ووسم canonical قبل النشر؛ تحقق من نجاحه ومن الروابط الجديدة.
+- **الظهور في AI:** وصف مستودع GitHub و15 موضوعاً محدثان سابقاً، وملفات `llms.txt`/`pricing.md`/`sitemap.xml`/`robots.txt` ووسوم canonical/OG جاهزة ومُختبرة محلياً؛ الفهرسة الخارجية وإنشاء release 1.3.0 لم يُنفَّذا (انظر 9.5).
 
 **التوصية:** قبل النشر الإنتاجي: غيّر كلمة سر `admin`، ثبّت `ebRef` على وسم إصدار، خذ نسخة احتياطية، ونفّذ `/import` على CHR أو راوتر اختباري أولاً. بعد الاستيراد راجع كل سطر `ElBasha: could not ...` واختبر الدخول/الخروج من هاتف فعلي.

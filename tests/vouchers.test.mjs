@@ -116,6 +116,38 @@ test('default generation creates 63 unique cards, 3 A4 sheets, QR codes and Rout
   }
 });
 
+test('generated cards warn before leaving and reset clears the warning', async () => {
+  const { context, page, errors } = await studio();
+  try {
+    const before = await page.evaluate(() => {
+      const event = new window.Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    });
+    assert.equal(before, false, 'no warning before cards exist');
+
+    await generate(page);
+    const after = await page.evaluate(() => {
+      const event = new window.Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    });
+    assert.equal(after, true, 'generated cards must warn before unload');
+
+    await page.click('#btnReset');
+    await page.waitForFunction(() => document.querySelectorAll('#out .card').length === 0);
+    const reset = await page.evaluate(() => {
+      const event = new window.Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    });
+    assert.equal(reset, false, 'reset clears the warning');
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test('A4 page counts and margins follow the selected sheet size', async () => {
   const { context, page } = await studio();
   try {

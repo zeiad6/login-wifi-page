@@ -14,6 +14,11 @@
 | تقرير التدقيق | [`AUDIT-REPORT.md`](../AUDIT-REPORT.md) | أرقام واختبارات حقيقية يمكن للنماذج الاستشهاد بها |
 | الترخيص وهوية المطور | [`LICENSE`](../LICENSE) + كل صفحة | استخدام شخصي وتجاري مع حفظ حقوق المؤلف، واسم **ZeidexSoft** وروابطه ظاهرة في 58 صفحة، مع شريط أخبار متحرك قابل للإيقاف |
 | التجربة الحية | `scripts/build-demo.mjs` + `.github/workflows/pages.yml` | نسخة GitHub Pages ببيانات RouterOS تجريبية، بلا اتصال براوتر |
+| خريطة الموقع | [`scripts/build-demo.mjs`](../scripts/build-demo.mjs) → `_site/sitemap.xml` | 55 رابطاً مطلقاً: الصفحة الرئيسية والمعرض واستوديو الكروت و52 صفحة قالب، مع `lastmod` وأولوية |
+| سياسة الزحف | [`scripts/build-demo.mjs`](../scripts/build-demo.mjs) → `_site/robots.txt` | `User-agent: *` و`Allow: /` ومرجع sitemap؛ لا حجب لأي زاحف AI |
+| ملف الأسعار الآلي | [`pricing.md`](../pricing.md) → `_site/pricing.md` | يوضح أن المشروع مجاني بلا باقات مدفوعة، وشروط الإسناد وإعادة البيع |
+| وسوم canonical وOpen Graph وTwitter | [`scripts/build-demo.mjs`](../scripts/build-demo.mjs) | تُحقن في نسخ `_site` فقط، وليس في صفحات المصدر |
+| `llms.txt` في جذر العرض | [`llms.txt`](../llms.txt) → `_site/llms.txt` | روابط مطلقة تعمل من نطاق GitHub Pages الفرعي |
 
 ## كيف تختار النماذج المصادر؟
 
@@ -51,26 +56,49 @@ gh repo view zeiad6/login-wifi-page --json description,repositoryTopics
 
 ### 2. صفحة عرض حقيقية (مهم)
 
-> **حالة النشر:** إصدار 1.2.0 مدفوع إلى `main` ومنشور. GitHub Pages مفعّل بمصدر **GitHub Actions**، وworkflow **Deploy live demo** نجح.
+> **حالة النشر:** النسخة الحية تُبنى من `main` على GitHub Pages بمصدر **GitHub Actions**. إصدار 1.3.0 (sitemap/robots/pricing/llms/meta) مبني ومُختبر محلياً، ويُدفع إلى `main` في هذه الجلسة؛ يتحقق workflow **Deploy live demo** من الملفات الجديدة قبل النشر. تحقق من نجاحه بعد الدفع؛ ولم تُتحقق الفهرسة الخارجية.
 
 العنوان الحالي: `https://zeiad6.github.io/login-wifi-page/`. لتحسين الفهرسة:
 
 1. تأكد أن **Settings → Pages → Source** ما زال **GitHub Actions** (وليس `/ (root)`).
 2. أي دفع إلى `main` يعيد بناء `_site/` عبر `scripts/build-demo.mjs` وينشره تلقائياً ببيانات RouterOS تجريبية.
 3. العنوان مضاف إلى **Homepage** في إعدادات المستودع، و`llms.txt` وREADME يذكرانه بالفعل.
-4. أضف `sitemap.xml` و`robots.txt` كخطوة تحسين تالية، وليس قبل التأكد من نجاح النشر.
+4. `sitemap.xml` و`robots.txt` و`llms.txt` و`pricing.md` تُبنى الآن تلقائياً في جذر `_site/` عبر `scripts/build-demo.mjs`، ويتحقق منها `npm run test:static`. بعد دفع 1.3.0 تحقق من `https://zeiad6.github.io/login-wifi-page/sitemap.xml` و`https://zeiad6.github.io/login-wifi-page/robots.txt` و`https://zeiad6.github.io/login-wifi-page/pricing.md`.
 5. نسخة العرض لا تحتوي أسراراً: كل placeholders استُبدلت بقيم `DEMO-*` وهمية، والنماذج تعرض تنبيهاً ولا ترسل بيانات. راجع `_site/` قبل النشر إذا غيّرت الصفحات.
+6. وسوم canonical وOpen Graph وTwitter تُحقن في نسخ `_site` فقط؛ صفحات المصدر تبقى بلا وسوم خارجية. صفحة كل قالب تحمل اسمه العربي في العنوان والوصف، وصورة المعاينة المطلقة `previews/<theme>.png`.
 
-### 3. إصدار موقّع
+### 3. إصدار موقّع (متبقٍ خارج المستودع)
 
-أنشئ إصداراً واضحاً على GitHub:
+إنشاء الإصدار يحتاج صلاحية كتابة على المستودع، ولم يُنفَّذ ضمن هذا التغيير. الأمر الجاهز:
 
 ```bash
-gh release create v1.2.0 --title "El Basha Net 1.2.0" \
+gh release create v1.3.0 --title "El Basha Net 1.3.0" \
   --notes-file CHANGELOG.md
 ```
 
-الإصدار يعطي النماذج تاريخاً ونسخة محددة يمكن ذكرها بدل «مشروع قديم».
+الإصدار يعطي النماذج تاريخاً ونسخة محددة يمكن ذكرها بدل «مشروع قديم»، لكن إنشاءه أو وجوده لم يُتحقق منه هنا.
+
+## المتبقي خارج المستودع (لم يُنفَّذ هنا)
+
+هذه الخطوات تحتاج حسابات أو صلاحيات أو إجراءات خارج هذا المستودع، ولم تُنفَّذ في هذا التغيير. وجود `sitemap.xml` و`robots.txt` و`llms.txt` و`pricing.md` لا يعني أن الفهرسة أو الاقتباس أو التوصية حدثت.
+
+1. **Google Search Console:** أضف الموقع كخاصية URL-prefix، وتحقق من الملكية، وأرسل `https://zeiad6.github.io/login-wifi-page/sitemap.xml`، ثم راجع تقرير Generative AI performance. يحتاج حساب Google.
+2. **Bing Webmaster Tools:** أضف الموقع، وتحقق من الملكية، وأرسل خريطة الموقع نفسها. فهرس Bing يغذي ChatGPT وCopilot. يحتاج حساب Microsoft.
+3. **Brave Search:** أرسل الرابط عبر <https://search.brave.com/submit-url>. يحتاج إجراءً خارجياً.
+4. **IndexNow:** أنشئ مفتاحاً، وارفع ملف المفتاح إلى جذر الموقع، وأرسل الروابط عبر API. لم يُنشأ المفتاح هنا.
+5. **GitHub release v1.3.0:** أنشئ إصداراً موسوماً من واجهة GitHub أو عبر `gh release create`. يحتاج صلاحية كتابة، ولم يُنفَّذ.
+6. **إشارات خارجية حقيقية:** مقالات تقنية، ومشاركات مجتمعية مفيدة، وتجارب من مستخدمين فعليين. لا تُختلق مراجعات أو اقتباسات أو شهادات.
+
+## التحقق الآلي المتاح
+
+`npm run build:demo && npm run test:static` يتحقق محلياً من:
+
+- `_site/robots.txt` يسمح للجميع ويشير إلى sitemap.
+- `_site/sitemap.xml` يحتوي 55 رابطاً مطلقاً، وكل رابط يقابل ملفاً موجوداً في `_site/`.
+- وجود `_site/llms.txt` و`_site/pricing.md` بلا placeholders من RouterOS، وروابط `llms.txt` مطلقة.
+- وجود canonical واحد و`og:title` و`og:image` و`twitter:card` في صفحة الهبوط والمعرض وعينة من صفحات القوالب.
+
+هذا تحقق محلي فقط؛ لا يثبت أن Google أو Bing أو Brave فهرست الموقع، ولا أنه اقتبسه أو أوصى به.
 
 ## المحتوى الذي يرفع فرص الاقتباس
 

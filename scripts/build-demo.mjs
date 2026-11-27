@@ -21,6 +21,17 @@ import {
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, '_site');
+const DEMO_BASE_URL = 'https://zeiad6.github.io/login-wifi-page/';
+const DEMO_LAST_MOD = '2026-11-27';
+
+const PAGES = ['login', 'status', 'alogin', 'logout'];
+const PAGE_LABELS = {
+  login: 'تسجيل الدخول',
+  status: 'الحالة',
+  alogin: 'بعد الاتصال',
+  logout: 'الخروج'
+};
+const PAGE_PRIORITY = { login: '0.8', status: '0.6', alogin: '0.5', logout: '0.4' };
 
 const THEMES = [
   { id: 'oled-matrix', ar: 'طرفية OLED', en: 'OLED Matrix', desc: 'أسود مطلق، نافذة طرفية، ومطر أرقام عربية خافت.' },
@@ -60,6 +71,109 @@ const DEMO_SUBS = new Map([
 
 const substitute = (html) => html.replace(/\$\(([a-z0-9-]+)\)/g, (_match, key) => DEMO_SUBS.get(`$(${key})`) ?? '');
 
+const escapeHTML = (value) =>
+  String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const escapeAttr = (value) => escapeHTML(value).replace(/"/g, '&quot;');
+
+function socialMeta({ url, title, description, image, imageAlt, type = 'website' }) {
+  return `<link rel="canonical" href="${escapeAttr(url)}">
+<meta property="og:type" content="${escapeAttr(type)}">
+<meta property="og:site_name" content="El Basha Net — الباشا نت">
+<meta property="og:title" content="${escapeAttr(title)}">
+<meta property="og:description" content="${escapeAttr(description)}">
+<meta property="og:url" content="${escapeAttr(url)}">
+<meta property="og:image" content="${escapeAttr(image)}">
+<meta property="og:image:alt" content="${escapeAttr(imageAlt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escapeAttr(title)}">
+<meta name="twitter:description" content="${escapeAttr(description)}">
+<meta name="twitter:image" content="${escapeAttr(image)}">
+<meta name="twitter:image:alt" content="${escapeAttr(imageAlt)}">`;
+}
+
+// Canonical, Open Graph and Twitter tags are injected into the generated demo
+// copies only. Source theme pages stay untouched and offline-first.
+function withSocialMeta(html, meta) {
+  let out = html.replace(/<link\b[^>]*\brel=["']canonical["'][^>]*>\s*/gi, '');
+  if (!/<meta\s+name=["']description["']/i.test(out)) {
+    out = out.replace('</head>', `<meta name="description" content="${escapeAttr(meta.description)}">\n</head>`);
+  }
+  return out.replace('</head>', `${socialMeta(meta)}\n</head>`);
+}
+
+function withTitle(html, title) {
+  return html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHTML(title)}</title>`);
+}
+
+function themeMeta(theme, page) {
+  const title = `${theme.ar} — ${PAGE_LABELS[page]} | الباشا نت`;
+  return {
+    url: `${DEMO_BASE_URL}themes/${theme.id}/${page}.html`,
+    title,
+    description: `قالب ${theme.ar} (${theme.en}) لبوابة هوتسبوت عربية RTL على MikroTik RouterOS v7. ${theme.desc} صفحة ${PAGE_LABELS[page]} في نسخة تجريبية ببيانات وهمية.`,
+    image: `${DEMO_BASE_URL}previews/${theme.id}.png`,
+    imageAlt: `معاينة قالب ${theme.ar} — ${theme.en}`
+  };
+}
+
+const LANDING_META = {
+  url: `${DEMO_BASE_URL}index.html`,
+  title: 'الباشا نت — التجربة الحية',
+  description: 'تجربة حية لـ 13 قالب هوتسبوت عربي RTL لـ MikroTik RouterOS v7، مع استوديو كروت محلي.',
+  image: `${DEMO_BASE_URL}previews/luxury-gold.png`,
+  imageAlt: 'معاينة قالب شامبانيا فاخر — Luxury Champagne'
+};
+
+const GALLERY_META = {
+  url: `${DEMO_BASE_URL}gallery.html`,
+  title: 'قوالب الباشا نت',
+  description: 'معرض حي لـ 13 قالب هوتسبوت عربي RTL لـ MikroTik RouterOS v7: صفحات الدخول والحالة وما بعد الاتصال والخروج، مع معاينات حقيقية.',
+  image: `${DEMO_BASE_URL}previews/luxury-gold.png`,
+  imageAlt: 'معاينة قالب شامبانيا فاخر — Luxury Champagne'
+};
+
+const VOUCHERS_META = {
+  url: `${DEMO_BASE_URL}vouchers/vouchers.html`,
+  title: 'استوديو كروت الباشا نت',
+  description: 'استوديو كروت محلي لبوابة الباشا نت: توليد أكواد آمنة وطباعة كروت QR دون إنترنت أو اتصال براوتر.',
+  image: `${DEMO_BASE_URL}previews/luxury-gold.png`,
+  imageAlt: 'معاينة قالب شامبانيا فاخر — Luxury Champagne'
+};
+
+const SITEMAP_ENTRIES = [
+  { path: 'index.html', changefreq: 'weekly', priority: '1.0' },
+  { path: 'gallery.html', changefreq: 'weekly', priority: '0.9' },
+  { path: 'vouchers/vouchers.html', changefreq: 'monthly', priority: '0.8' },
+  ...THEMES.flatMap((theme) =>
+    PAGES.map((page) => ({
+      path: `themes/${theme.id}/${page}.html`,
+      changefreq: 'monthly',
+      priority: PAGE_PRIORITY[page]
+    }))
+  )
+];
+
+function sitemapXML() {
+  const urls = SITEMAP_ENTRIES.map((entry) => `  <url>
+    <loc>${escapeHTML(`${DEMO_BASE_URL}${entry.path}`)}</loc>
+    <lastmod>${DEMO_LAST_MOD}</lastmod>
+    <changefreq>${entry.changefreq}</changefreq>
+    <priority>${entry.priority}</priority>
+  </url>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>
+`;
+}
+
+const ROBOTS_TXT = `# All crawlers, including AI search and training crawlers, are allowed.
+User-agent: *
+Allow: /
+
+Sitemap: ${DEMO_BASE_URL}sitemap.xml
+`;
+
 const DEMO_CSS = `
 .eb-demo-banner{position:fixed;inset-inline:0;top:0;z-index:9999;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;background:linear-gradient(90deg,#0b0a08,#1c1913,#0b0a08);color:#f6f0e4;font:600 12px/1.3 system-ui,Tahoma,sans-serif;text-decoration:none;border-bottom:1px solid rgba(214,171,74,.35);text-align:center}
 .eb-demo-banner span{color:#d6ab4a;font-weight:900;letter-spacing:.08em}
@@ -90,8 +204,12 @@ const DEMO_SCRIPT = `<script>(function(){
   }, true);
 })();</script>`;
 
-function injectDemo(html) {
+function injectDemo(html, meta) {
   let out = substitute(html);
+  // Demo copies are public landing pages, so a source-only noindex must not
+  // keep them out of search indexes.
+  out = out.replace(/<meta\s+name=["']robots["'][^>]*>\s*/gi, '');
+  out = withSocialMeta(out, meta);
   out = out.replace('</head>', `<style>${DEMO_CSS}</style>\n</head>`);
   out = out.replace(/<body([^>]*)>/, `<body$1>${DEMO_BANNER}`);
   out = out.replace('</body>', `${DEMO_SCRIPT}\n</body>`);
@@ -216,7 +334,11 @@ for (const entry of ['themes', 'fonts', 'vouchers', 'previews', 'assets']) {
 }
 await cp(path.join(ROOT, 'gallery.html'), path.join(OUT, 'gallery.html'));
 await cp(path.join(ROOT, 'LICENSE'), path.join(OUT, 'LICENSE'));
+await cp(path.join(ROOT, 'llms.txt'), path.join(OUT, 'llms.txt'));
+await cp(path.join(ROOT, 'pricing.md'), path.join(OUT, 'pricing.md'));
 await writeFile(path.join(OUT, '.nojekyll'), '');
+await writeFile(path.join(OUT, 'robots.txt'), ROBOTS_TXT);
+await writeFile(path.join(OUT, 'sitemap.xml'), sitemapXML());
 
 // Symlinks are not portable on GitHub Pages; the pages use ../../fonts/ anyway.
 for (const theme of THEMES) {
@@ -225,10 +347,11 @@ for (const theme of THEMES) {
 }
 
 for (const theme of THEMES) {
-  for (const page of ['login', 'status', 'alogin', 'logout']) {
+  for (const page of PAGES) {
     const file = path.join(OUT, 'themes', theme.id, `${page}.html`);
     const html = await readFile(file, 'utf8');
-    await writeFile(file, injectDemo(html));
+    const meta = themeMeta(theme, page);
+    await writeFile(file, injectDemo(withTitle(html, meta.title), meta));
   }
 }
 
@@ -237,10 +360,17 @@ for (const theme of THEMES) {
 const gallery = await readFile(path.join(OUT, 'gallery.html'), 'utf8');
 await writeFile(
   path.join(OUT, 'gallery.html'),
-  gallery
-    .replace('</style>', '.demo-back{margin-top:16px;font-size:.85rem}.demo-back a{color:var(--ink)}\n</style>')
-    .replace('</footer>', '</footer>\n<p class="demo-back"><a href="index.html">← العودة إلى صفحة التجربة الحية</a></p>')
+  withSocialMeta(
+    gallery
+      .replace('</style>', '.demo-back{margin-top:16px;font-size:.85rem}.demo-back a{color:var(--ink)}\n</style>')
+      .replace('</footer>', '</footer>\n<p class="demo-back"><a href="index.html">← العودة إلى صفحة التجربة الحية</a></p>'),
+    GALLERY_META
+  )
 );
 
-await writeFile(path.join(OUT, 'index.html'), landingHTML());
-console.log(`✓ demo built in ${path.relative(ROOT, OUT)}/ (${THEMES.length} themes)`);
+const vouchersPath = path.join(OUT, 'vouchers', 'vouchers.html');
+const vouchers = await readFile(vouchersPath, 'utf8');
+await writeFile(vouchersPath, withSocialMeta(vouchers, VOUCHERS_META));
+
+await writeFile(path.join(OUT, 'index.html'), withSocialMeta(landingHTML(), LANDING_META));
+console.log(`✓ demo built in ${path.relative(ROOT, OUT)}/ (${THEMES.length} themes, ${SITEMAP_ENTRIES.length} sitemap URLs)`);

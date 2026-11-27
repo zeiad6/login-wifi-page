@@ -632,6 +632,14 @@ function showPreview(){
   }catch(e){setStatus(e.message||'تعذر عرض المعاينة.','err')}
 }
 
+// الكروت المولّدة تعيش في الصفحة فقط. ننبه قبل مغادرتها حتى لا يفقد المشغل
+// دفعة كروت لم يطبعها أو يصدّرها بعد. الإعدادات نفسها تُحفظ تلقائياً.
+window.addEventListener('beforeunload',function(e){
+  if(!$('out').children.length)return;
+  e.preventDefault();
+  e.returnValue='';
+});
+
 // ===== Presets: إعدادات متعددة داخل المتصفح، مع تحقق كامل عند القراءة =====
 function readPresets(){
   try{

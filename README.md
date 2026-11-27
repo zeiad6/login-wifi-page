@@ -27,7 +27,7 @@
 
 **لمن هذا المشروع؟** لمشغلي شبكات MikroTik الذين يريدون بوابة عربية سريعة وآمنة، وللمطورين الذين يريدون أساساً واضحاً وقابلاً للاختبار بدل قالب واحد جامد. **الكلمات المفتاحية:** MikroTik hotspot، RouterOS v7، قالب هوتسبوت عربي، كروت واي فاي، CHAP، QR، Voucher Studio.
 
-**ملفات الفهم الآلي:** [`llms.txt`](llms.txt) ملخص للمشروع للنماذج والوكلاء، و[`AGENTS.md`](AGENTS.md) دليل وكلاء البرمجة، و[`docs/AI-DISCOVERY.md`](docs/AI-DISCOVERY.md) خطة الظهور في إجابات الذكاء الاصطناعي.
+**ملفات الفهم الآلي:** [`llms.txt`](llms.txt) ملخص للمشروع للنماذج والوكلاء، و[`AGENTS.md`](AGENTS.md) دليل وكلاء البرمجة، و[`docs/AI-DISCOVERY.md`](docs/AI-DISCOVERY.md) خطة الظهور في إجابات الذكاء الاصطناعي. النسخة الحية تنشر أيضاً `sitemap.xml` و`robots.txt` و[`pricing.md`](pricing.md) مع وسوم canonical وOpen Graph، لكنها لا تضمن الفهرسة أو الاقتباس تلقائياً.
 
 ---
 
@@ -110,7 +110,8 @@ npm run build:demo     # يبني _site/ للتجربة الحية ببيانا�
 npm run previews       # يعيد توليد صور المعاينات (Chromium + ffmpeg)
 npm run voucher-shots  # يعيد توليد صور الكروت وGIF (Chromium + ffmpeg)
 npm run check          # ESLint + فحص .rsc الأمني + فحص الأسرار + الاختبارات الساكنة
-npm run test:static    # بنية القوالب، CSP، Offline، المعاينات، التوثيق، manifest
+npm run test:static    # بنية القوالب، CSP، Offline، المعاينات، التوثيق، manifest + RouterOS
+npm run test:routeros  # إثبات ساكن أن فحص RouterOS الذاتي للقراءة فقط
 npm run test:e2e       # Playwright: كل قالب × 5 مقاسات + سلوك الدخول + Voucher Studio
 npm test               # الساكنة + E2E
 npm run perf           # قياس زمن التحميل والذاكرة وعدد الطلبات
@@ -118,7 +119,8 @@ npm run build:fonts    # اقتصاص الخطوط (يلزم python3 + fonttools
 ```
 
 - **`dist/` مضمّن في المستودع** لتتمكن من تفعيل `ebUseMinified true` دون بناء على الراوتر. `manifest.json` يسجل كل ملف وحجمه وSHA-256، و`npm run build:check` يثبت أن البناء قابل للتكرار حرفياً. الفائدة نحو 5.5% في الحجم (الصفحات مضغوطة يدوياً أصلاً؛ ثقل التحميل الحقيقي هو الخطوط وهي مقتطعة).
-- **فحص `.rsc`:** `node scripts/check-rsc.mjs <file>` يفحص الأقواس والتنصيص **وقواعد الأمان**: PAP مغلق افتراضياً، لا إدارة من WAN، API-SSL فقط، صلاحيات API دنيا، حماية WAN، وتعقيم المدخلات. يفشل قبل `/import` إن عادت ثغرة قديمة.
+- **فحص `.rsc`:** `node scripts/check-rsc.mjs <file>` يفحص الأقواس والتنصيص **وقواعد الأمان**: PAP مغلق افتراضياً، لا إدارة من WAN، API-SSL فقط، صلاحيات API دنيا، حماية WAN، وتعقيم المدخلات. يفشل قبل `/import` إن عادت ثغرة قديمة. `npm run check:rsc` يفحص الآن سكربت التركيب **وفحص ما بعد التركيب** معاً.
+- **فحص RouterOS الذاتي:** `scripts/elbasha_selftest.rsc` يقرأ الإعداد بعد الاستيراد ويطبع `SELFTEST|PASS/FAIL/WARN`، بلا أي تعديل على الراوتر. `npm run test:routeros` يثبت بشكل ساكن أنه للقراءة فقط. الدليل الكامل: [`docs/ROUTEROS-VALIDATION.md`](docs/ROUTEROS-VALIDATION.md).
 - **فحص الأسرار:** `npm run check:secrets` يمنع رموز GitHub/AWS/OpenAI ومفاتيح SSH وكلمات سر API المكتوبة في المستودع.
 - **الخطوط:** مقتطعة أصلاً بـ [`scripts/build-fonts.py`](scripts/build-fonts.py) (fonttools): كل وزن 25-35KB بعد الاقتصاص على العربية والأرقام وعلامات الترقيم المستخدمة فقط. لا يمكن إنزالها أكثر دون كسر اتصال الحروف.
 
@@ -128,7 +130,8 @@ npm run build:fonts    # اقتصاص الخطوط (يلزم python3 + fonttools
 | :--- | :--- |
 | `tests/static.test.mjs` | 13 قالباً × 4 صفحات، CSP، RTL، الخطوط المحلية، عدم وجود CDN أو `eval`/`innerHTML`، متطلبات CHAP/QR/PAP، المعاينات، `manifest.json`، الأسرار، تطابق قوائم الثيمات في البناء وRouterOS والتوثيق، تطابق `llms.txt`/`AGENTS.md`/`docs/AI-DISCOVERY.md` مع المشروع، وجود الترخيص وهوية المطور وأيقونة واتساب في كل صفحة، وبناء نسخة العرض `_site/` بلا placeholders. |
 | `tests/themes.test.mjs` | Playwright على 5 مقاسات (320px إلى Desktop وLandscape): أخطاء console، طلبات فاشلة، Overflow، خطوط، H1، أهداف لمس 40px، أسماء وصول، تسريب `$()`، ثم QR/CHAP، QR غير صالح، PAP، الأرقام العربية، رسائل RouterOS، إخفاء القيم غير المحلولة، reduced-motion، الجذر والمعرض. |
-| `tests/vouchers.test.mjs` | استيراد JSON (حجم/سكيما/حدود)، XSS/CSS/RouterOS injection، localStorage تالف/معطل، Presets وحد 20، QR fallback، الطباعة، أعداد A4، الأرقام العربية، حدود الدفعة، التصدير والاستعادة. |
+| `tests/vouchers.test.mjs` | استيراد JSON (حجم/سكيما/حدود)، XSS/CSS/RouterOS injection، localStorage تالف/معطل، Presets وحد 20، QR fallback، الطباعة، أعداد A4، الأرقام العربية، حدود الدفعة، التصدير والاستعادة، والتحذير قبل مغادرة الصفحة بكروت غير محفوظة. |
+| `tests/routeros.test.mjs` | سكونية سكربت الفحص الذاتي: لا `add`/`set`/`remove`/`reboot`، لا كتابة على متغيرات التركيب، تغطية عقد الهوتسبوت والجدار الناري وAPI والطوابير، CHAP أولاً وPAP اختياري، وصلاحيات API الدنيا. |
 
 > الاختبارات تحتاج Chromium. محلياً يستخدم النظام `/usr/bin/chromium` تلقائياً، وفي CI يثبّت Playwright نسخته. لا تستخدم الاختبارات أي شبكة خارجية.
 
@@ -156,6 +159,7 @@ npm run build:fonts    # اقتصاص الخطوط (يلزم python3 + fonttools
 1. عدّل المتغيرات في "البلوك 0" أعلى الملف: المنافذ، العناوين، الباقات، سرعة الخط، DNS، بيانات API محفظة شلن.
 2. ارفع الملف إلى الراوتر ثم نفّذ: `/import file-name=elbasha_turnkey.rsc verbose=yes`
 3. إعادة التشغيل آمنة: لا يحذف كروت `/ip hotspot user` ولا بروفايلاتها، ويستبدل فقط قواعده التي تحمل التعليق `ElBasha:`.
+4. بعد نجاح التركيب، ارفع `scripts/elbasha_selftest.rsc` وشغّله: `/import file-name=elbasha_selftest.rsc verbose=yes`. يفحص الجسر ومجمّع العناوين وDHCP والهوتسبوت والجدار الناري وAPI والطوابير **دون تعديل أي إعداد**، ويطبع `SELFTEST|SUMMARY`. راجع كل سطر `FAIL` قبل الإنتاج. الدليل الكامل: [`docs/ROUTEROS-VALIDATION.md`](docs/ROUTEROS-VALIDATION.md).
 
 ما يفعله:
 - بروفايل `ElBasha_Profile` باسم `elbasha.net` بدخول `http-chap` (مشفّر) و`cookie`. `http-pap` اختياري عبر `ebAllowPap` كخيار احتياطي حين لا يرسل الراوتر `chap-id`.
@@ -213,7 +217,7 @@ npm run build:fonts    # اقتصاص الخطوط (يلزم python3 + fonttools
 
 **كيف يعمل QR؟** رمز QR يفتح `http://<host>/login#v=CODE`. الجزء بعد `#` لا يُرسل إلى الخادم، فتبقى الأرقام خارج سجلات الوصول. الصيغة القديمة `?v=CODE` ما زالت مقبولة للكروت المطبوعة سابقاً.
 
-**هل سكربت RouterOS مُختبر على راوتر حقيقي؟** السكربت مُتحقق منه بنيوياً وأمنياً آلياً، لكن الاختبارات الآلية لا تنفّذه على RouterOS CHR. قبل الإنتاج، استورده على CHR أو راوتر اختباري وراجع كل سطر `ElBasha: could not ...`. هذه القيود موثقة في [`SECURITY.md`](SECURITY.md) و[`AUDIT-REPORT.md`](AUDIT-REPORT.md).
+**هل سكربت RouterOS مُختبر على راوتر حقيقي؟** لا، ليس في هذه البيئة. السكربت مُتحقق منه بنيوياً وأمنياً آلياً، وأُضيف فحص ذاتي للقراءة فقط (`elbasha_selftest.rsc`) يتحقق من الإعداد بعد الاستيراد، لكن الاختبارات الآلية لا تنفّذه على RouterOS CHR. قبل الإنتاج، استورده على CHR أو راوتر اختباري، شغّل الفحص الذاتي، وراجع كل سطر `SELFTEST|FAIL` و`ElBasha: could not ...`. الخطوات الكاملة في [`docs/ROUTEROS-VALIDATION.md`](docs/ROUTEROS-VALIDATION.md)، والقيود في [`SECURITY.md`](SECURITY.md) و[`AUDIT-REPORT.md`](AUDIT-REPORT.md).
 
 ---
 
@@ -224,7 +228,7 @@ npm run build:fonts    # اقتصاص الخطوط (يلزم python3 + fonttools
 - **Login:** HTTP-CHAP (MD5) with the router's `chap-id`/`chap-challenge`; PAP is an explicit opt-in fallback (`ebAllowPap=false` by default). MikroTik error messages are translated to Arabic.
 - **Switch theme:** `node scripts/switch-theme.mjs <id>` copies the four pages to the repository root (cross-platform).
 - **Build:** `npm ci && npm run build` minifies all pages into `dist/`; `npm run build:check` rebuilds in a temporary directory and compares every SHA-256 with the committed `dist/manifest.json`.
-- **Checks and tests:** `npm run check` runs ESLint, the RouterOS structural/security validator, the secret scan and the static HTML/CSS/JS/theme suite. `npm test` adds the Playwright browser suite (13 themes × 4 pages × 5 viewports, login/QR/CHAP/PAP, Voucher Studio).
+- **Checks and tests:** `npm run check` runs ESLint, the RouterOS structural/security validator (turnkey + read-only self-test), the secret scan and the static HTML/CSS/JS/theme suite. `npm test` adds the Playwright browser suite (13 themes × 4 pages × 5 viewports, login/QR/CHAP/PAP, Voucher Studio). `npm run test:routeros` proves statically that `scripts/elbasha_selftest.rsc` does not modify router configuration. The self-test and CHR/QEMU procedure are documented in [`docs/ROUTEROS-VALIDATION.md`](docs/ROUTEROS-VALIDATION.md).
 - **Router setup:** edit "Block 0" variables in `scripts/elbasha_turnkey.rsc`, upload it, then run `/import file-name=elbasha_turnkey.rsc`. Non-destructive: existing hotspot users and profiles are kept. Set a strong unique `admin` password first; the script cannot read or set it safely.
 - **Security defaults:** API-SSL only, least-privilege `api,read,write` group, WAN management blocked, insecure services disabled, theme/repo/ref input allow-lists.
 - **Vouchers:** `vouchers/vouchers.html` prints 21 QR vouchers per A4 page (12/15/18/21 selectable); the QR opens `/login#v=CODE`, which signs in via CHAP. Imported JSON is size- and schema-checked and all card fields are escaped.
@@ -266,7 +270,7 @@ npm run build:fonts    # اقتصاص الخطوط (يلزم python3 + fonttools
 الخطوط تحت رخصة [SIL OFL 1.1](fonts/OFL.txt)، ومكتبة QR المحلية تحت رخصة MIT. للاستخدامات خارج هذه الرخصة تواصل مع المطور عبر [الموقع](https://zeidexlink.zeidexsoft.com/zeidex) أو [واتساب](https://wa.me/message/RKVSFWSR5GI2A1).
 
 ## 🗓️ سجل التغييرات
-راجع [`CHANGELOG.md`](CHANGELOG.md) لتفاصيل الإصدار 1.2.0 (شريط الأخبار المتحرك، التلميع البصري، هوية **ZeidexSoft**، وإصلاح مسارات خطوط صفحات الجذر)، وتفاصيل 1.1.0 (خمسة قوالب جديدة، تقوية RouterOS، تحصين Voucher Studio، الاختبارات، والترخيص المخصص)، و[`AUDIT-REPORT.md`](AUDIT-REPORT.md) لتقرير التدقيق الكامل.
+راجع [`CHANGELOG.md`](CHANGELOG.md) لتفاصيل الإصدار 1.3.0 (فحص RouterOS ذاتي، ملفات الظهور الآلي، وتحذير فقد الكروت)، وتفاصيل 1.2.0 (شريط الأخبار المتحرك، التلميع البصري، هوية **ZeidexSoft**، وإصلاح مسارات خطوط صفحات الجذر)، وتفاصيل 1.1.0 (خمسة قوالب جديدة، تقوية RouterOS، تحصين Voucher Studio، الاختبارات، والترخيص المخصص)، و[`AUDIT-REPORT.md`](AUDIT-REPORT.md) لتقرير التدقيق الكامل.
 
 ---
 

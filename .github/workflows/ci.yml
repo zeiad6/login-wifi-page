@@ -39,6 +39,9 @@ jobs:
       - name: Validate RouterOS syntax, structure and security defaults
         run: npm run check:rsc
 
+      - name: Prove the RouterOS self-test is read-only
+        run: npm run test:routeros
+
       - name: Scan for committed secrets
         run: npm run check:secrets
 

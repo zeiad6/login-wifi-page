@@ -2,6 +2,54 @@
 
 كل التغييرات المهمة في هذا المشروع موثقة هنا. الصيغة تتبع [Keep a Changelog](https://keepachangelog.com/ar/1.1.0/)، والإصدارات تتبع [Semantic Versioning](https://semver.org/lang/ar/).
 
+## [1.3.0] — 2026-11-27
+
+إصدار التحقق والتوثيق والظهور الآلي: فحص RouterOS ذاتي للقراءة فقط، ملفات فهم آلي
+للنسخة الحية، وتحذير قبل فقد الكروت المولّدة.
+
+### أُضيف
+
+- **`scripts/elbasha_selftest.rsc`**: فحص ذاتي بعد التركيب، للقراءة فقط، يتحقق من
+  الإصدار والهوية والوقت والجسر ومجمّع العناوين وDHCP وDNS والهوتسبوت وبروفايلات الباقات وWalled
+  Garden والجدار الناري وترتيب القواعد وNAT/Mangle وAPI-SSL وصلاحيات `eb-api`
+  والطوابير والجدولة وWatchdog. يطبع `SELFTEST|PASS/FAIL/WARN` و`SELFTEST|SUMMARY`.
+- **`tests/routeros.test.mjs`**: 7 اختبارات ساكنة تثبت أن الفحص الذاتي لا يعدّل
+  إعدادات الراوتر، ولا يكتب على متغيرات سكربت التركيب، ويغطي العقد الأمني، ويحافظ
+  على CHAP أولاً وPAP اختيارياً، ويطابق صلاحيات API الدنيا.
+- **`docs/ROUTEROS-VALIDATION.md`**: دليل التحقق على راوتر حقيقي وعلى CHR/QEMU،
+  مع حدود واضحة لما لم يُنفَّذ في بيئة التطوير.
+- **ملفات الظهور الآلي للنسخة الحية**: `_site/robots.txt` و`_site/sitemap.xml`
+  (55 رابطاً) و`_site/llms.txt` و`_site/pricing.md`، مع وسوم canonical وOpen Graph
+  وTwitter في نسخ `_site` فقط.
+- **`pricing.md`**: توضيح أن المشروع مجاني بلا باقات مدفوعة، وشروط الإسناد وإعادة
+  البيع.
+- **تحذير `beforeunload`** في Voucher Studio عند وجود كروت مولّدة غير محفوظة، مع
+  اختبار Playwright يتحقق من ظهوره واختفائه بعد إعادة الضبط.
+
+### غُيّر
+
+- `npm run check:rsc` يفحص `elbasha_turnkey.rsc` و`elbasha_selftest.rsc` معاً.
+- `npm run test:static` يضم `tests/routeros.test.mjs`، وأُضيف `npm run test:routeros`.
+- `.github/workflows/pages.yml` يراقب `llms.txt` و`pricing.md` و`docs/AI-DISCOVERY.md`،
+  ويتحقق من وجود `robots.txt` و`sitemap.xml` و`llms.txt` و`pricing.md` ووسم canonical
+  وعدد روابط الخريطة قبل النشر.
+- `docs/AI-DISCOVERY.md` و`llms.txt` و`README.md` و`SECURITY.md` و`AGENTS.md`
+  و`docs/INSTALL-MikroTik.md` و`AUDIT-REPORT.md` حُدِّثت لتطابق الواقع.
+
+### الاختبارات
+
+- **24/24** اختباراً ساكناً (17 سابقاً + 7 لـ RouterOS).
+- **77/77** اختبار Playwright للقوالب.
+- **17/17** اختبار Playwright لاستوديو الكروت (16 سابقاً + تحذير المغادرة).
+- **الإجمالي: 118/118**، و`npm run build:check` ناجح.
+
+### قيود معروفة
+
+- لم يُشغَّل سكربت التركيب ولا الفحص الذاتي على RouterOS CHR أو راوتر حقيقي في هذه
+  البيئة؛ الفحص ساكن، والتحقق السلوكي موثق في `docs/ROUTEROS-VALIDATION.md`.
+- لم تُنفَّذ الفهرسة الخارجية (Google/Bing/Brave/IndexNow) ولا إنشاء GitHub release؛
+  وجود الملفات لا يعني أن الفهرسة أو الاقتباس حدث.
+
 ## [1.2.0] — 2026-11-27
 
 إصدار الهوية البصرية: شريط أخبار متحرك، تلميع تفاعلي، وهوية مطور باسم العلامة فقط.
