@@ -75,6 +75,12 @@ Playwright-bundled browser.
     credit, and the website/GitHub/WhatsApp links on every portal page. Do not
     remove them, and do not resell the template pack itself as a standalone
     product without written permission.
+12. **Developer identity is brand-only.** The visible credit says
+    `ZeidexSoft`; do not reintroduce a personal name. Keep the brand links.
+13. **The news ticker is shared and accessible.** Every portal page carries the
+    RTL ticker with a pause control, `aria-pressed` state, and a
+    `prefers-reduced-motion` fallback. Keep it inline and offline; do not replace
+    it with a third-party script or an iframe.
 
 ## Theme editing
 
@@ -89,7 +95,9 @@ node scripts/generate-themes.mjs --check  # fail if pages drift
 
 Do not hand-edit generated pages without updating the generator; otherwise
 `--check` and CI will fail. The other eight themes are maintained directly and
-share the same invariants.
+share the same invariants. The ticker CSS, markup, and JS live in
+`scripts/theme-kit/base.mjs`; generated themes inherit them, and
+hand-maintained themes must keep the same blocks in sync.
 
 ## Testing expectations
 

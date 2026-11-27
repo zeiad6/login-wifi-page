@@ -68,7 +68,7 @@ body{padding-top:38px!important}
 #eb-demo-toast{position:fixed;inset-inline:16px;bottom:84px;z-index:9998;margin:auto;max-width:440px;padding:12px 16px;border-radius:12px;background:#0b0a08;color:#fff;font:600 13px/1.5 system-ui,Tahoma,sans-serif;text-align:center;box-shadow:0 18px 40px -12px rgba(0,0,0,.6);border:1px solid rgba(214,171,74,.4)}
 #eb-demo-toast[hidden]{display:none!important}
 @media (max-width:520px){.eb-demo-banner{font-size:11px;padding:7px 10px}body{padding-top:34px!important}}
-.eb-embedded .eb-demo-banner,.eb-embedded .dev-wa{display:none!important}
+.eb-embedded .eb-demo-banner,.eb-embedded .dev-wa,.eb-embedded .newsbar{display:none!important}
 .eb-embedded body{padding-top:0!important}
 @media print{.eb-demo-banner,#eb-demo-toast{display:none!important}body{padding-top:0!important}}
 `;
@@ -199,7 +199,7 @@ ${THEMES.map(card).join('\n')}
 
 <section class="license">
   <p><b>الترخيص:</b> El Basha Net License 1.0 — الاستخدام الشخصي والتجاري مسموح مع حفظ حقوق المؤلف وروابط المطور. إعادة بيع القالب/حزمة الثيمات كمنتج مستقل غير مسموحة بدون إذن كتابي. <a href="LICENSE">النص الكامل</a>.</p>
-  <p style="margin-top:8px"><b>المطور:</b> <a href="${DEV_SITE}">المهندس زياد — ZeidexSoft</a> · <a href="${DEV_GITHUB}">GitHub</a> · <a href="${DEV_WHATSAPP}">واتساب</a> · <a href="${DEV_TELEGRAM}">تيليجرام</a></p>
+  <p style="margin-top:8px"><b>المطور:</b> <a href="${DEV_SITE}">ZeidexSoft</a> · <a href="${DEV_GITHUB}">GitHub</a> · <a href="${DEV_WHATSAPP}">واتساب</a> · <a href="${DEV_TELEGRAM}">تيليجرام</a></p>
 </section>
 
 ${devCreditHTML(13)}

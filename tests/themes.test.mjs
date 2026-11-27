@@ -26,6 +26,54 @@ const VIEWPORTS = [
   { name: 'landscape-844', width: 844, height: 390 },
 ];
 
+test('news ticker pauses, resumes and respects reduced motion', async () => {
+  const { context, page, errors } = await open(browser, `${server.base}/themes/luxury-gold/login.html`, {
+    base: server.base,
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const bar = page.locator('.newsbar');
+    const toggle = page.locator('#tickerToggle');
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await bar.count(), 1, 'one news ticker');
+    assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
+    assert.equal(await toggle.getAttribute('aria-label'), 'إيقاف حركة الأخبار');
+    assert.equal(await page.locator('.newsbar-track').evaluate((element) => getComputedStyle(element).direction), 'rtl');
+    assert.equal(await page.locator('.newsbar-track').evaluate((element) => getComputedStyle(element).animationPlayState), 'running');
+    await toggle.click();
+    await page.mouse.move(0, 500);
+    await page.evaluate(() => document.activeElement.blur());
+    assert.equal(await bar.evaluate((element) => element.classList.contains('is-paused')), true, 'paused class');
+    assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+    assert.equal(await toggle.getAttribute('aria-label'), 'تشغيل حركة الأخبار');
+    assert.equal(await page.locator('.newsbar-track').evaluate((element) => getComputedStyle(element).animationPlayState), 'paused');
+    await toggle.click();
+    await page.mouse.move(0, 500);
+    await page.evaluate(() => document.activeElement.blur());
+    assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
+    assert.equal(await page.locator('.newsbar-track').evaluate((element) => getComputedStyle(element).animationPlayState), 'running');
+    assert.deepEqual(errors, [], 'ticker: console errors');
+  } finally {
+    await context.close();
+  }
+
+  const reduced = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  const reducedPage = await reduced.newPage();
+  try {
+    await reducedPage.goto(`${server.base}/themes/luxury-gold/login.html`, { waitUntil: 'load' });
+    assert.equal(await reducedPage.locator('.newsbar-track').evaluate((element) => getComputedStyle(element).animationName), 'none');
+    assert.equal(await reducedPage.locator('#tickerToggle').evaluate((element) => getComputedStyle(element).display), 'none');
+    assert.equal(await reducedPage.locator('.newsbar-dup').first().evaluate((element) => getComputedStyle(element).display), 'none');
+    assert.equal(await reducedPage.locator('.newsbar').evaluate((element) => getComputedStyle(element).position), 'static');
+    assert.ok((await reducedPage.locator('.newsbar').boundingBox()).height <= 60, 'reduced-motion bar stays compact');
+    assert.ok((await reducedPage.locator('.newsbar-item').count()) > 0, 'news items remain readable');
+  } finally {
+    await reduced.close();
+  }
+});
+
 for (const theme of THEMES) {
   test(`theme ${theme}: layout, fonts, accessibility and offline behavior`, async (t) => {
     for (const pageName of PAGES) {

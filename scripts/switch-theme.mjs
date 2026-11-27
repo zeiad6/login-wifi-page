@@ -3,7 +3,7 @@
 // Copies a theme's four pages to the repo root. Resolves every path from this
 // file's own location, so it works when run from any working directory.
 // Usage: node scripts/switch-theme.mjs <theme-id>
-import { copyFile, access } from 'node:fs/promises';
+import { readFile, writeFile, access } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -28,6 +28,10 @@ try {
 }
 
 for (const page of PAGES) {
-  await copyFile(path.join(themeDir, page), path.join(ROOT, page));
+  const source = await readFile(path.join(themeDir, page), 'utf8');
+  // Theme pages live two levels deep; root pages resolve the shared fonts
+  // from the repository root instead.
+  const rootPage = source.replaceAll('../../fonts/', 'fonts/');
+  await writeFile(path.join(ROOT, page), rootPage);
 }
 console.log(`>>> Theme switched to "${theme}". Root pages updated: ${PAGES.join(', ')}`);

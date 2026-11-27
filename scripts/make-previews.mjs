@@ -82,7 +82,7 @@ try {
       await shot();
       await page.waitForTimeout(500);
       await shot();
-      const pos = page.locator('[data-open="posModal"]').first();
+      const pos = page.locator('[data-open="posModal"]:visible').first();
       if (await pos.count()) {
         await pos.click();
         await page.waitForTimeout(1000);

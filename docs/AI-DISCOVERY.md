@@ -12,7 +12,7 @@
 | إجابة تعريفية في README | [`README.md`](../README.md) | فقرة قصيرة قابلة للاقتباس + كلمات مفتاحية + FAQ |
 | وصف المستودع والمواضيع | GitHub metadata | تم تحديث الوصف وإضافة 15 موضوعاً (mikrotik, routeros, hotspot, captive-portal, arabic, rtl, …) |
 | تقرير التدقيق | [`AUDIT-REPORT.md`](../AUDIT-REPORT.md) | أرقام واختبارات حقيقية يمكن للنماذج الاستشهاد بها |
-| الترخيص وهوية المطور | [`LICENSE`](../LICENSE) + كل صفحة | استخدام شخصي وتجاري مع حفظ حقوق المؤلف، واسم **المهندس زياد — ZeidexSoft** وروابطه ظاهرة في 58 صفحة |
+| الترخيص وهوية المطور | [`LICENSE`](../LICENSE) + كل صفحة | استخدام شخصي وتجاري مع حفظ حقوق المؤلف، واسم **ZeidexSoft** وروابطه ظاهرة في 58 صفحة، مع شريط أخبار متحرك قابل للإيقاف |
 | التجربة الحية | `scripts/build-demo.mjs` + `.github/workflows/pages.yml` | نسخة GitHub Pages ببيانات RouterOS تجريبية، بلا اتصال براوتر |
 
 ## كيف تختار النماذج المصادر؟
@@ -51,7 +51,7 @@ gh repo view zeiad6/login-wifi-page --json description,repositoryTopics
 
 ### 2. صفحة عرض حقيقية (مهم)
 
-> **حالة النشر:** إصدار 1.1.0 مدفوع إلى `main` ومنشور. GitHub Pages مفعّل بمصدر **GitHub Actions**، وworkflow **Deploy live demo** نجح.
+> **حالة النشر:** إصدار 1.2.0 مدفوع إلى `main` ومنشور. GitHub Pages مفعّل بمصدر **GitHub Actions**، وworkflow **Deploy live demo** نجح.
 
 العنوان الحالي: `https://zeiad6.github.io/login-wifi-page/`. لتحسين الفهرسة:
 
@@ -66,7 +66,7 @@ gh repo view zeiad6/login-wifi-page --json description,repositoryTopics
 أنشئ إصداراً واضحاً على GitHub:
 
 ```bash
-gh release create v1.1.0 --title "El Basha Net 1.1.0" \
+gh release create v1.2.0 --title "El Basha Net 1.2.0" \
   --notes-file CHANGELOG.md
 ```
 
@@ -99,7 +99,7 @@ gh release create v1.1.0 --title "El Basha Net 1.1.0" \
 
 - 13 قالباً × 4 صفحات = 52 صفحة.
 - 0 مكتبات خارجية في صفحات الدخول.
-- أكبر صفحة 53.8KB (gzip 15.1KB).
+- أكبر صفحة 63.0KB (gzip 16.8KB).
 - 16 اختبار Voucher Studio + اختبارات القوالب عبر 5 مقاسات.
 - بناء قابل للتكرار بـ SHA-256.
 

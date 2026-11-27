@@ -133,18 +133,6 @@ h1{font-family:var(--font-display);font-size:var(--h1);line-height:1.15;font-wei
 .solo{max-width:560px;width:100%;margin-inline:auto}
 .is-solo .stage{grid-template-columns:minmax(0,1fr)}
 .rise{animation:rise .6s var(--ease) backwards;animation-delay:calc(var(--i,0) * 80ms)}
-.ticker{display:flex;align-items:stretch;min-height:48px;overflow:hidden;background:var(--tk-bg,var(--surface-2));color:var(--tk-ink,var(--ink));border:var(--tk-border,0);border-radius:var(--tk-radius,var(--radius-sm));box-shadow:var(--tk-shadow,none)}
-.ticker-track{flex:1;min-width:0;overflow:hidden;white-space:nowrap;display:flex;align-items:center;text-align:start;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
-.ticker-run{display:inline-flex;align-items:center;animation:tick 32s linear infinite;font-weight:700;font-size:.9375rem}
-.ticker-run span{padding-inline:14px}
-.ticker-run b{font-family:var(--font-num);font-variant-numeric:tabular-nums;color:var(--tk-price,var(--price,var(--ink)));margin-inline-start:6px}
-.ticker-run i{width:5px;height:5px;flex-shrink:0;border-radius:50%;background:var(--tk-dot,var(--accent-2))}
-.ticker:hover .ticker-run,.ticker:focus-within .ticker-run,.ticker.is-paused .ticker-run{animation-play-state:paused}
-.ticker-cta{flex-shrink:0;display:inline-flex;align-items:center;gap:8px;padding:0 16px;background:var(--tk-cta-bg,var(--accent));color:var(--tk-cta-ink,var(--accent-ink));border-radius:var(--tk-cta-radius,0);font-weight:800;font-size:.875rem;transition:filter .15s,transform .15s var(--ease)}
-.ticker-cta:hover{filter:brightness(1.1)}
-.ticker-cta:active{transform:scale(.96)}
-.ticker-cta svg{width:16px;height:16px}
-@keyframes tick{to{transform:translateX(50%)}}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes swap{from{opacity:0;transform:translateY(4px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
 @keyframes shake{0%{transform:translateX(0)}28.57%{transform:translateX(6px)}57.14%{transform:translateX(-6px)}78.57%{transform:translateX(4px)}100%{transform:translateX(0)}}
@@ -165,7 +153,7 @@ h1{font-family:var(--font-display);font-size:var(--h1);line-height:1.15;font-wei
 .panel{padding:1.5px;background:linear-gradient(140deg,#00f0ff,rgba(0,240,255,.15) 35%,rgba(255,43,214,.15) 65%,#ff2bd6);clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px)}
 .panel-in{background:rgba(9,10,22,.93);clip-path:polygon(21px 0,100% 0,100% calc(100% - 21px),calc(100% - 21px) 100%,0 100%,0 21px)}
 h1{text-shadow:-2px 0 rgba(255,43,214,.6),2px 0 rgba(0,240,255,.6)}
-.ticker,.submit,.action,.call,.close,.paste,.plan,.pos,.stat,.search{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.submit,.action,.call,.close,.paste,.plan,.pos,.stat,.search{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
 .submit:hover:not(:disabled){background:#ff2bd6;color:#fff}
 .plan{border-inline-start:3px solid #ff2bd6;background:rgba(13,15,29,.85)}
 .action{background:rgba(13,15,29,.85)}
@@ -205,20 +193,80 @@ h1{text-shadow:-2px 0 rgba(255,43,214,.6),2px 0 rgba(0,240,255,.6)}
 @media (prefers-reduced-motion:reduce){.dev-wa::before{animation:none}.dev-links a,.dev-wa{transition:none}}
 @media print{.dev-credit-v2,.dev-wa{display:none!important}}
 /* == /Developer credit v2 == */
+/* == Network news ticker == */
+:root{--newsbar-h:48px}
+html{scroll-padding-top:calc(var(--newsbar-h) + 14px)}
+.newsbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:9px;min-height:var(--newsbar-h);padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));background:var(--surface-solid,var(--surface,#fff));background:color-mix(in srgb,var(--surface-solid,var(--surface,#fff)) 88%,transparent);color:var(--ink,#111);border-bottom:1px solid var(--accent,#d6ab4a);border-bottom-color:color-mix(in srgb,var(--accent,#d6ab4a) 30%,transparent);box-shadow:0 12px 34px -28px rgba(0,0,0,.65);backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);isolation:isolate}
+.newsbar::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent,#d6ab4a) 9%,transparent) 50%,transparent);pointer-events:none}
+.newsbar::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--accent,#d6ab4a),transparent);opacity:.6;pointer-events:none}
+.newsbar-label{display:inline-flex;align-items:center;gap:7px;flex:none;padding:5px 9px;border-radius:7px;background:var(--accent,#d6ab4a);color:var(--accent-ink,#111);font-size:.68rem;font-weight:900;letter-spacing:.03em;white-space:nowrap;box-shadow:0 5px 14px -8px color-mix(in srgb,var(--accent,#d6ab4a) 75%,transparent)}
+.newsbar-live{width:6px;height:6px;flex:none;border-radius:50%;background:currentColor;animation:news-live 1.9s ease-out infinite}
+.newsbar-viewport{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+.newsbar-track{display:flex;align-items:center;width:max-content;direction:rtl;animation:news-scroll 46s linear infinite;will-change:transform}
+.newsbar-item{display:inline-flex;align-items:center;gap:8px;direction:rtl;unicode-bidi:isolate;padding-inline:15px;font-size:.82rem;font-weight:700;white-space:nowrap;color:var(--ink,#111)}
+.newsbar-item::after{content:"◆";font-size:.55rem;color:var(--accent,#d6ab4a);opacity:.9}
+.newsbar-item b{font-family:var(--font-num,ui-monospace,monospace);font-variant-numeric:tabular-nums;color:var(--accent,#d6ab4a)}
+.newsbar-toggle{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line,#ccc);border-color:color-mix(in srgb,var(--accent,#d6ab4a) 26%,transparent);background:var(--surface-2,rgba(0,0,0,.04));background:color-mix(in srgb,var(--ink,#111) 5%,transparent);color:var(--ink,#111);transition:background-color .2s,border-color .2s,transform .2s}
+.newsbar-toggle:hover,.newsbar-toggle:focus-visible{border-color:var(--accent,#d6ab4a);background:color-mix(in srgb,var(--accent,#d6ab4a) 14%,transparent)}
+.newsbar-toggle:active{transform:scale(.94)}
+.newsbar-toggle svg{width:15px;height:15px}
+.newsbar-toggle .icon-play{display:none}
+.newsbar.is-paused .newsbar-toggle .icon-pause{display:none}
+.newsbar.is-paused .newsbar-toggle .icon-play{display:block}
+.newsbar-cta{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 13px;border-radius:9px;background:var(--accent,#d6ab4a);color:var(--accent-ink,#111);font-size:.78rem;font-weight:900;text-decoration:none;box-shadow:0 8px 20px -12px color-mix(in srgb,var(--accent,#d6ab4a) 80%,transparent);transition:filter .2s,transform .2s}
+.newsbar-cta:hover{filter:brightness(1.08)}
+.newsbar-cta:active{transform:scale(.97)}
+.newsbar-cta svg{width:15px;height:15px}
+.newsbar.is-paused .newsbar-track{animation-play-state:paused}
+.newsbar:hover .newsbar-track,.newsbar:focus-within .newsbar-track{animation-play-state:paused}
+@keyframes news-scroll{to{transform:translate3d(50%,0,0)}}
+@keyframes news-live{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 55%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (max-width:640px){.newsbar{gap:7px;padding-inline:max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-left))}.newsbar-cta{display:none}.newsbar-label{padding:5px 7px;font-size:.64rem}.newsbar-item{font-size:.78rem;padding-inline:12px}}
+@media (max-width:380px){.newsbar-label span{display:none}.newsbar-label{padding:6px;border-radius:50%}}
+@media (prefers-reduced-motion:reduce){.newsbar{position:static}.newsbar-track{animation:none;width:max-content;direction:rtl;padding-block:0}.newsbar-item{padding-inline:0 14px}.newsbar-item::after{content:none}.newsbar-dup{display:none}.newsbar-live{animation:none}.newsbar-toggle{display:none}.newsbar-viewport{-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px);mask-image:linear-gradient(90deg,transparent,#000 18px);overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;-webkit-overflow-scrolling:touch}}
+@media print{.newsbar{display:none!important}}
+/* == /Network news ticker == */
+
+/* == 2026 visual polish == */
+.skip{position:absolute;inset-inline-start:12px;top:-80px;z-index:100;padding:12px 18px;border-radius:10px;background:var(--ink,#111);color:var(--bg,#fff);font-weight:700;transition:top .15s}
+.skip:focus{top:12px}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+::selection{background:color-mix(in srgb,var(--accent,#d6ab4a) 82%,#000);color:var(--accent-ink,#fff)}
+.submit{position:relative;overflow:hidden;isolation:isolate}
+.submit::before{content:"";position:absolute;inset:-1px;z-index:-1;background:linear-gradient(110deg,transparent 32%,rgba(255,255,255,.32) 48%,transparent 64%);transform:translateX(-130%);transition:transform .7s var(--ease,ease);pointer-events:none}
+.submit:hover::before,.submit:focus-visible::before{transform:translateX(130%)}
+.dev-credit-v2::after{content:"";position:absolute;inset-inline:0;top:0;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent,#d6ab4a) 70%,transparent),transparent);opacity:.7;pointer-events:none}
+@media (hover:hover){
+  .panel{transition:box-shadow .35s var(--ease,ease),border-color .35s var(--ease,ease)}
+  .panel:hover{box-shadow:0 28px 70px -42px color-mix(in srgb,var(--accent,#d6ab4a) 55%,transparent);border-color:color-mix(in srgb,var(--accent,#d6ab4a) 38%,var(--line,#888))}
+  .plan{position:relative}
+  .plan::after{content:"";position:absolute;inset-inline:14px;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--accent,#d6ab4a),transparent);transform:scaleX(0);transform-origin:center;transition:transform .3s var(--ease,ease)}
+  .plan:hover::after,.plan:focus-visible::after{transform:scaleX(1)}
+  .action svg{transition:transform .2s var(--ease,ease)}
+  .action:hover svg{transform:translateY(-1px) scale(1.06)}
+  .dev-credit-v2{transition:transform .3s var(--ease,ease),box-shadow .3s var(--ease,ease)}
+  .dev-credit-v2:hover{transform:translateY(-2px);box-shadow:0 24px 50px -36px color-mix(in srgb,var(--accent,#d6ab4a) 55%,transparent)}
+}
+@media (prefers-reduced-motion:reduce){.submit::before{display:none}.panel,.plan::after,.action svg,.dev-credit-v2{transition:none}}
+/* == /2026 visual polish == */
 </style>
 </head>
 <body class="theme-cyberpunk">
+<a class="skip" href="#main">تجاوز إلى المحتوى</a>
+<section class="newsbar" aria-label="أخبار الشبكة">
+  <span class="newsbar-label"><i class="newsbar-live" aria-hidden="true"></i><span>أخبار الشبكة</span></span>
+  <div class="newsbar-viewport"><div class="newsbar-track"><span class="newsbar-item">شبكة الباشا نت — إنترنت لاسلكي بالكروت</span><span class="newsbar-item">باقات تبدأ من <b>100 ريال</b></span><span class="newsbar-item">الدعم الفني <b dir="ltr">777 000 000</b></span><span class="newsbar-item">لا تشارك رقم كرتك مع الآخرين</span><span class="newsbar-item">اشترِ كرتك من أقرب نقطة بيع</span><span class="newsbar-item">الكرت يعمل على جهاز واحد حتى نهاية الباقة</span><span class="newsbar-item newsbar-dup" aria-hidden="true">شبكة الباشا نت — إنترنت لاسلكي بالكروت</span><span class="newsbar-item newsbar-dup" aria-hidden="true">باقات تبدأ من <b>100 ريال</b></span><span class="newsbar-item newsbar-dup" aria-hidden="true">الدعم الفني <b dir="ltr">777 000 000</b></span><span class="newsbar-item newsbar-dup" aria-hidden="true">لا تشارك رقم كرتك مع الآخرين</span><span class="newsbar-item newsbar-dup" aria-hidden="true">اشترِ كرتك من أقرب نقطة بيع</span><span class="newsbar-item newsbar-dup" aria-hidden="true">الكرت يعمل على جهاز واحد حتى نهاية الباقة</span></div></div>
+  <button type="button" class="newsbar-cta" data-open="posModal" aria-label="اشترِ كرتاً من نقاط البيع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 1 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg><span>اشترِ كرتاً</span></button>
+  <button type="button" class="newsbar-toggle" id="tickerToggle" aria-pressed="false" aria-label="إيقاف حركة الأخبار"><svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg><svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+</section>
 <div class="bg" aria-hidden="true"><div class="sun"></div><div class="floor"><i></i></div></div>
 <div class="page">
 <header class="topbar rise" style="--i:0">
   <div class="brand"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,4 58,18 58,46 32,60 6,46 6,18" fill="#06070d" stroke="#00f0ff" stroke-width="2.5"/><g transform="translate(4 4) scale(.4375)" fill="#ff2bd6"><path d="M31 62L26 31 46 46 64 20 82 46 102 31 97 62Z"/><path d="M31 67H97V74H31Z"/><circle cx="26" cy="27" r="5"/><circle cx="64" cy="15" r="5.5"/><circle cx="102" cy="27" r="5"/><circle cx="64" cy="106" r="5.5"/><path d="M45.6 90.6A24 24 0 0 1 82.4 90.6M54.8 98.3A12 12 0 0 1 73.2 98.3" fill="none" stroke="#ff2bd6" stroke-width="7.5" stroke-linecap="round"/></g></svg><span class="brand-name">الباشا نت</span></div>
   <span class="net"><span class="dot" aria-hidden="true"></span><span>شبكة الباشا نت</span><span class="net-ms" id="netMs" hidden></span></span>
 </header>
-<div class="ticker rise" style="--i:1">
-  <button type="button" class="ticker-track" id="tickerToggle" aria-pressed="false" aria-label="إيقاف حركة شريط الأسعار"><span class="ticker-run" aria-hidden="true"><span>ساعتان<b>100 ريال</b></span><i></i><span>يوم كامل<b>300 ريال</b></span><i></i><span>أسبوع<b>1,000 ريال</b></span><i></i><span>شهر<b>3,500 ريال</b></span><i></i><span>ساعتان<b>100 ريال</b></span><i></i><span>يوم كامل<b>300 ريال</b></span><i></i><span>أسبوع<b>1,000 ريال</b></span><i></i><span>شهر<b>3,500 ريال</b></span><i></i></span></button>
-  <button type="button" class="ticker-cta" data-open="posModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg><span>اشترِ كرتاً</span></button>
-</div>
-<div class="stage">
+<div class="stage" id="main">
   <div class="main-col">
   <main class="panel rise" style="--i:1"><div class="panel-in">
     <h1>أدخل رقم الكرت</h1>
@@ -255,9 +303,9 @@ h1{text-shadow:-2px 0 rgba(255,43,214,.6),2px 0 rgba(0,240,255,.6)}
 </div>
 <footer class="foot rise" style="--i:4"><span>الباشا نت · إنترنت لاسلكي بالكروت</span><span>الدعم: <a href="tel:777000000" dir="ltr">777 000 000</a></span></footer>
 <div class="dev-credit-v2 rise" style="--i:5" role="group" aria-label="معلومات المطور">
-  <a class="dev-brand" href="https://zeidexlink.zeidexsoft.com/zeidex" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="موقع المهندس زياد — ZeidexSoft">
+  <a class="dev-brand" href="https://zeidexlink.zeidexsoft.com/zeidex" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="موقع ZeidexSoft">
     <span class="dev-avatar" aria-hidden="true">Z</span>
-    <span class="dev-meta"><small>تم التطوير بواسطة</small><strong>المهندس زياد</strong><em>ZEIDEXSOFT</em></span>
+    <span class="dev-meta"><small>تم التطوير بواسطة</small><strong>ZEIDEXSOFT</strong><em>DIGITAL SOLUTIONS</em></span>
   </a>
   <nav class="dev-links" aria-label="روابط المطور">
     <a href="https://zeidexlink.zeidexsoft.com/zeidex" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="موقع المطور" title="موقع المطور"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></a>
@@ -476,8 +524,6 @@ if(pb){
     });
   }
 }
-var tk=$('tickerToggle');
-if(tk)tk.addEventListener('click',function(){var on=tk.parentNode.classList.toggle('is-paused');tk.setAttribute('aria-pressed',on?'true':'false')});
 var ps=$('posSearch');
 function norm(s){return s.replace(/[\u0623\u0625\u0622]/g,'\u0627').replace(/\u0629/g,'\u0647').replace(/\u0649/g,'\u064a').toLowerCase()}
 if(ps)ps.addEventListener('input',function(){
@@ -550,5 +596,6 @@ if(ms&&window.performance&&performance.getEntriesByType){
 })();
 </script>
 <a class="dev-wa" href="https://wa.me/message/RKVSFWSR5GI2A1" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="تواصل مع المطور على واتساب" title="تواصل مع المطور على واتساب"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.6.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6-.1-.2-.7-1.7-.9-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.8-.7 2.1-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg><span class="dev-wa-tip">تواصل مع المطور</span></a>
+<script>(function(){var b=document.getElementById('tickerToggle');if(!b||b.getAttribute('data-news-ready')==='1')return;b.setAttribute('data-news-ready','1');b.addEventListener('click',function(){var bar=b.closest('.newsbar')||b.parentNode;if(!bar)return;var on=bar.classList.toggle('is-paused');b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',on?'تشغيل حركة الأخبار':'إيقاف حركة الأخبار')})})();</script>
 </body>
 </html>

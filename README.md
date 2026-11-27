@@ -59,7 +59,7 @@
 | <img src="previews/cyberpunk.webp" width="180" alt="معاينة متحركة لقالب cyberpunk"> | <img src="themes/cyberpunk/assets/logo.svg" width="160" alt="شعار cyberpunk"> | **Cyberpunk Neon** | `cyberpunk` | أفق نيون بشمس مخططة وأرضية شبكية متحركة وزوايا مشطوفة | [🚀 افتح](https://zeiad6.github.io/login-wifi-page/themes/cyberpunk/login.html) |
 | <img src="previews/swiss-minimal.webp" width="180" alt="معاينة متحركة لقالب swiss-minimal"> | <img src="themes/swiss-minimal/assets/logo.svg" width="160" alt="شعار swiss-minimal"> | **Swiss Minimal** | `swiss-minimal` | ورق فاتح وحبر أسود وشبكة صارمة واسم El Basha بعرض الصفحة | [🚀 افتح](https://zeiad6.github.io/login-wifi-page/themes/swiss-minimal/login.html) |
 | <img src="previews/aurora-glass.webp" width="180" alt="معاينة متحركة لقالب aurora-glass"> | <img src="themes/aurora-glass/assets/logo.svg" width="160" alt="شعار aurora-glass"> | **Aurora Glass** | `aurora-glass` | شفق قطبي متحرك خلف لوحة زجاجية متجمدة | [🚀 افتح](https://zeiad6.github.io/login-wifi-page/themes/aurora-glass/login.html) |
-| <img src="previews/neo-brutalist.webp" width="180" alt="معاينة متحركة لقالب neo-brutalist"> | <img src="themes/neo-brutalist/assets/logo.svg" width="160" alt="شعار neo-brutalist"> | **Neo-Brutalist** | `neo-brutalist` | أصفر وحدود سوداء عريضة وظلال صلبة وشريط أسعار متحرك | [🚀 افتح](https://zeiad6.github.io/login-wifi-page/themes/neo-brutalist/login.html) |
+| <img src="previews/neo-brutalist.webp" width="180" alt="معاينة متحركة لقالب neo-brutalist"> | <img src="themes/neo-brutalist/assets/logo.svg" width="160" alt="شعار neo-brutalist"> | **Neo-Brutalist** | `neo-brutalist` | أصفر وحدود سوداء عريضة وظلال صلبة وشريط أخبار متحرك | [🚀 افتح](https://zeiad6.github.io/login-wifi-page/themes/neo-brutalist/login.html) |
 | <img src="previews/luxury-gold.webp" width="180" alt="معاينة متحركة لقالب luxury-gold"> | <img src="themes/luxury-gold/assets/logo.svg" width="160" alt="شعار luxury-gold"> | **Luxury Champagne** | `luxury-gold` | عاجي وذهب مسطح بخط نسخ وقائمة أسعار فندقية (المفعّل حالياً) | [🚀 افتح](https://zeiad6.github.io/login-wifi-page/themes/luxury-gold/login.html) |
 | <img src="previews/spatial-glass.webp" width="180" alt="معاينة متحركة لقالب spatial-glass"> | <img src="themes/spatial-glass/assets/logo.svg" width="160" alt="شعار spatial-glass"> | **Spatial Glass** | `spatial-glass` | زجاج عميق، لوحة تميل مع المؤشر، شريط خدمات بأسلوب Dock | [🚀 افتح](https://zeiad6.github.io/login-wifi-page/themes/spatial-glass/login.html) |
 | <img src="previews/nordic-studio.webp" width="180" alt="معاينة متحركة لقالب nordic-studio"> | <img src="themes/nordic-studio/assets/logo.svg" width="160" alt="شعار nordic-studio"> | **Nordic Studio** | `nordic-studio` | بازلت داكن ولمسة برتقالية واحدة وعنوان معماري كبير | [🚀 افتح](https://zeiad6.github.io/login-wifi-page/themes/nordic-studio/login.html) |
@@ -77,7 +77,7 @@
 - قياس زمن استجابة الصفحة من Navigation Timing محلياً، بلا أي طلب شبكة خارجي، حتى لا يُحظر المستخدم بقاعدة Anti-Brute Force.
 - خطوط عربية مضمّنة في [`fonts/`](fonts) (Noto Kufi Arabic للواجهات، Noto Naskh Arabic لقالب luxury-gold): ملفات woff2 مقتطعة بحجم 156KB يخدمها الراوتر نفسه، فتظهر قبل أن يملك المشترك إنترنت. الرخصة: [`fonts/OFL.txt`](fonts/OFL.txt).
 - دخول تلقائي بمسح رمز QR على الكرت، وصفحة ترحيب تنقل المشترك إلى صفحة الشبكة.
-- شريط **المهندس زياد — ZeidexSoft** مع روابط الموقع وGitHub وواتساب وتيليجرام، وأيقونة واتساب عائمة ثابتة في كل صفحة.
+- شريط **ZeidexSoft** مع روابط الموقع وGitHub وواتساب وتيليجرام، وأيقونة واتساب عائمة ثابتة، وشريط أخبار متحرك أعلى كل صفحة قابل للإيقاف ويحترم `prefers-reduced-motion`.
 
 - **المعاينات:** صور متحركة في `previews/<id>.webp` (خطأ الإدخال، تقسيم رقم الكرت، نافذة نقاط البيع) وصورة ثابتة في `previews/<id>.png`. لإعادة توليدها بعد أي تعديل:
   ```bash
@@ -237,14 +237,14 @@ npm run build:fonts    # اقتصاص الخطوط (يلزم python3 + fonttools
 ## 👨‍💻 المطور (Developer)
 
 <p align="center">
-  <a href="https://zeidexlink.zeidexsoft.com/zeidex"><b>المهندس زياد — ZeidexSoft</b></a><br>
+  <a href="https://zeidexlink.zeidexsoft.com/zeidex"><b>ZeidexSoft</b></a><br>
   <a href="https://zeidexlink.zeidexsoft.com/zeidex">الموقع الرسمي</a> ·
   <a href="https://github.com/zeiad6">GitHub</a> ·
   <a href="https://wa.me/message/RKVSFWSR5GI2A1">واتساب</a> ·
   <a href="https://t.me/Zeidexlink_bot">تيليجرام</a>
 </p>
 
-كل صفحات القوالب الـ52 تعرض شريط المطور مع اسم **المهندس زياد** وروابط الموقع وGitHub وواتساب وتيليجرام، إضافة إلى أيقونة واتساب عائمة ثابتة. الأيقونة تفتح محادثة واتساب مع المطور مباشرة، وتُخفى تلقائياً عند الطباعة وتحترم `prefers-reduced-motion`.
+كل صفحات القوالب الـ52 تعرض شريط المطور مع اسم **ZeidexSoft** وروابط الموقع وGitHub وواتساب وتيليجرام، إضافة إلى أيقونة واتساب عائمة ثابتة وشريط أخبار متحرك في الأعلى. الأيقونة تفتح محادثة واتساب مع المطور مباشرة، وتُخفى تلقائياً عند الطباعة وتحترم `prefers-reduced-motion`.
 
 <p align="center">
   <a href="https://wa.me/message/RKVSFWSR5GI2A1"><img src="https://img.shields.io/badge/WhatsApp-تواصل_مع_المطور-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp the developer"></a>
@@ -266,9 +266,9 @@ npm run build:fonts    # اقتصاص الخطوط (يلزم python3 + fonttools
 الخطوط تحت رخصة [SIL OFL 1.1](fonts/OFL.txt)، ومكتبة QR المحلية تحت رخصة MIT. للاستخدامات خارج هذه الرخصة تواصل مع المطور عبر [الموقع](https://zeidexlink.zeidexsoft.com/zeidex) أو [واتساب](https://wa.me/message/RKVSFWSR5GI2A1).
 
 ## 🗓️ سجل التغييرات
-راجع [`CHANGELOG.md`](CHANGELOG.md) لتفاصيل الإصدار 1.1.0 (خمسة قوالب جديدة، تقوية RouterOS، تحصين Voucher Studio، الاختبارات، الترخيص المخصص، وهوية المطور)، و[`AUDIT-REPORT.md`](AUDIT-REPORT.md) لتقرير التدقيق الكامل.
+راجع [`CHANGELOG.md`](CHANGELOG.md) لتفاصيل الإصدار 1.2.0 (شريط الأخبار المتحرك، التلميع البصري، هوية **ZeidexSoft**، وإصلاح مسارات خطوط صفحات الجذر)، وتفاصيل 1.1.0 (خمسة قوالب جديدة، تقوية RouterOS، تحصين Voucher Studio، الاختبارات، والترخيص المخصص)، و[`AUDIT-REPORT.md`](AUDIT-REPORT.md) لتقرير التدقيق الكامل.
 
 ---
 
-<p align="center">تم التطوير بواسطة <a href="https://zeidexlink.zeidexsoft.com/zeidex"><b>المهندس زياد — ZeidexSoft</b></a><br>
+<p align="center">تم التطوير بواسطة <a href="https://zeidexlink.zeidexsoft.com/zeidex"><b>ZeidexSoft</b></a><br>
 <a href="https://github.com/zeiad6">GitHub</a> · <a href="https://wa.me/message/RKVSFWSR5GI2A1">واتساب</a> · <a href="https://t.me/Zeidexlink_bot">تيليجرام</a></p>

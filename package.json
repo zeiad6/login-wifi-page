@@ -1,9 +1,9 @@
 {
   "name": "elbasha-hotspot",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "El Basha Net — MikroTik hotspot templates, turnkey RouterOS script and voucher studio",
-  "author": "Eng. Zeiad — ZeidexSoft (https://zeidexlink.zeidexsoft.com/zeidex)",
+  "author": "ZeidexSoft (https://zeidexlink.zeidexsoft.com/zeidex)",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "scripts": {

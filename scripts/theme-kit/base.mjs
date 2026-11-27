@@ -52,9 +52,9 @@ export const DEV_CREDIT_CSS = `
 
 export function devCreditHTML(index = 5) {
   return `<div class="dev-credit-v2 rise" style="--i:${index}" role="group" aria-label="معلومات المطور">
-  <a class="dev-brand" href="${DEV_SITE}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="موقع المهندس زياد — ZeidexSoft">
+  <a class="dev-brand" href="${DEV_SITE}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="موقع ZeidexSoft">
     <span class="dev-avatar" aria-hidden="true">Z</span>
-    <span class="dev-meta"><small>تم التطوير بواسطة</small><strong>المهندس زياد</strong><em>ZEIDEXSOFT</em></span>
+    <span class="dev-meta"><small>تم التطوير بواسطة</small><strong>ZEIDEXSOFT</strong><em>DIGITAL SOLUTIONS</em></span>
   </a>
   <nav class="dev-links" aria-label="روابط المطور">
     <a href="${DEV_SITE}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="موقع المطور" title="موقع المطور"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></a>
@@ -67,6 +67,95 @@ export function devCreditHTML(index = 5) {
 
 export const DEV_WHATSAPP_HTML = `<a class="dev-wa" href="${DEV_WHATSAPP}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="تواصل مع المطور على واتساب" title="تواصل مع المطور على واتساب">${WA_ICON}<span class="dev-wa-tip">تواصل مع المطور</span></a>`;
 
+// Network news ticker. It is intentionally dependency-free and self-contained
+// so every theme can use it without adding a request or a second stylesheet.
+const NEWS_ITEMS = [
+  'شبكة الباشا نت — إنترنت لاسلكي بالكروت',
+  'باقات تبدأ من <b>100 ريال</b>',
+  'الدعم الفني <b dir="ltr">777 000 000</b>',
+  'لا تشارك رقم كرتك مع الآخرين',
+  'اشترِ كرتك من أقرب نقطة بيع',
+  'الكرت يعمل على جهاز واحد حتى نهاية الباقة'
+];
+const TICKET_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 1 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg>';
+const PAUSE_ICON = '<svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+const PLAY_ICON = '<svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+
+export const NEWS_TICKER_CSS = `
+/* == Network news ticker == */
+:root{--newsbar-h:48px}
+html{scroll-padding-top:calc(var(--newsbar-h) + 14px)}
+.newsbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:9px;min-height:var(--newsbar-h);padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));background:var(--surface-solid,var(--surface,#fff));background:color-mix(in srgb,var(--surface-solid,var(--surface,#fff)) 88%,transparent);color:var(--ink,#111);border-bottom:1px solid var(--accent,#d6ab4a);border-bottom-color:color-mix(in srgb,var(--accent,#d6ab4a) 30%,transparent);box-shadow:0 12px 34px -28px rgba(0,0,0,.65);backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);isolation:isolate}
+.newsbar::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent,#d6ab4a) 9%,transparent) 50%,transparent);pointer-events:none}
+.newsbar::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--accent,#d6ab4a),transparent);opacity:.6;pointer-events:none}
+.newsbar-label{display:inline-flex;align-items:center;gap:7px;flex:none;padding:5px 9px;border-radius:7px;background:var(--accent,#d6ab4a);color:var(--accent-ink,#111);font-size:.68rem;font-weight:900;letter-spacing:.03em;white-space:nowrap;box-shadow:0 5px 14px -8px color-mix(in srgb,var(--accent,#d6ab4a) 75%,transparent)}
+.newsbar-live{width:6px;height:6px;flex:none;border-radius:50%;background:currentColor;animation:news-live 1.9s ease-out infinite}
+.newsbar-viewport{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+.newsbar-track{display:flex;align-items:center;width:max-content;direction:rtl;animation:news-scroll 46s linear infinite;will-change:transform}
+.newsbar-item{display:inline-flex;align-items:center;gap:8px;direction:rtl;unicode-bidi:isolate;padding-inline:15px;font-size:.82rem;font-weight:700;white-space:nowrap;color:var(--ink,#111)}
+.newsbar-item::after{content:"◆";font-size:.55rem;color:var(--accent,#d6ab4a);opacity:.9}
+.newsbar-item b{font-family:var(--font-num,ui-monospace,monospace);font-variant-numeric:tabular-nums;color:var(--accent,#d6ab4a)}
+.newsbar-toggle{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line,#ccc);border-color:color-mix(in srgb,var(--accent,#d6ab4a) 26%,transparent);background:var(--surface-2,rgba(0,0,0,.04));background:color-mix(in srgb,var(--ink,#111) 5%,transparent);color:var(--ink,#111);transition:background-color .2s,border-color .2s,transform .2s}
+.newsbar-toggle:hover,.newsbar-toggle:focus-visible{border-color:var(--accent,#d6ab4a);background:color-mix(in srgb,var(--accent,#d6ab4a) 14%,transparent)}
+.newsbar-toggle:active{transform:scale(.94)}
+.newsbar-toggle svg{width:15px;height:15px}
+.newsbar-toggle .icon-play{display:none}
+.newsbar.is-paused .newsbar-toggle .icon-pause{display:none}
+.newsbar.is-paused .newsbar-toggle .icon-play{display:block}
+.newsbar-cta{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 13px;border-radius:9px;background:var(--accent,#d6ab4a);color:var(--accent-ink,#111);font-size:.78rem;font-weight:900;text-decoration:none;box-shadow:0 8px 20px -12px color-mix(in srgb,var(--accent,#d6ab4a) 80%,transparent);transition:filter .2s,transform .2s}
+.newsbar-cta:hover{filter:brightness(1.08)}
+.newsbar-cta:active{transform:scale(.97)}
+.newsbar-cta svg{width:15px;height:15px}
+.newsbar.is-paused .newsbar-track{animation-play-state:paused}
+.newsbar:hover .newsbar-track,.newsbar:focus-within .newsbar-track{animation-play-state:paused}
+@keyframes news-scroll{to{transform:translate3d(50%,0,0)}}
+@keyframes news-live{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 55%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (max-width:640px){.newsbar{gap:7px;padding-inline:max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-left))}.newsbar-cta{display:none}.newsbar-label{padding:5px 7px;font-size:.64rem}.newsbar-item{font-size:.78rem;padding-inline:12px}}
+@media (max-width:380px){.newsbar-label span{display:none}.newsbar-label{padding:6px;border-radius:50%}}
+@media (prefers-reduced-motion:reduce){.newsbar{position:static}.newsbar-track{animation:none;width:max-content;direction:rtl;padding-block:0}.newsbar-item{padding-inline:0 14px}.newsbar-item::after{content:none}.newsbar-dup{display:none}.newsbar-live{animation:none}.newsbar-toggle{display:none}.newsbar-viewport{-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px);mask-image:linear-gradient(90deg,transparent,#000 18px);overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;-webkit-overflow-scrolling:touch}}
+@media print{.newsbar{display:none!important}}
+/* == /Network news ticker == */
+`;
+
+export function newsTickerHTML({ cta = false } = {}) {
+  const items = NEWS_ITEMS.map((text) => `<span class="newsbar-item">${text}</span>`).join('');
+  const duplicate = NEWS_ITEMS.map((text) => `<span class="newsbar-item newsbar-dup" aria-hidden="true">${text}</span>`).join('');
+  return `<section class="newsbar" aria-label="أخبار الشبكة">
+  <span class="newsbar-label"><i class="newsbar-live" aria-hidden="true"></i><span>أخبار الشبكة</span></span>
+  <div class="newsbar-viewport"><div class="newsbar-track">${items}${duplicate}</div></div>
+  ${cta ? `<button type="button" class="newsbar-cta" data-open="posModal" aria-label="اشترِ كرتاً من نقاط البيع">${TICKET_ICON}<span>اشترِ كرتاً</span></button>` : ''}
+  <button type="button" class="newsbar-toggle" id="tickerToggle" aria-pressed="false" aria-label="إيقاف حركة الأخبار">${PAUSE_ICON}${PLAY_ICON}</button>
+</section>`.replace(/[ \t]+$/gm, '');
+}
+
+export const NEWS_JS = String.raw`(function(){var b=document.getElementById('tickerToggle');if(!b||b.getAttribute('data-news-ready')==='1')return;b.setAttribute('data-news-ready','1');b.addEventListener('click',function(){var bar=b.closest('.newsbar')||b.parentNode;if(!bar)return;var on=bar.classList.toggle('is-paused');b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',on?'تشغيل حركة الأخبار':'إيقاف حركة الأخبار')})})();`;
+
+export const POLISH_CSS = `
+/* == 2026 visual polish == */
+.skip{position:absolute;inset-inline-start:12px;top:-80px;z-index:100;padding:12px 18px;border-radius:10px;background:var(--ink,#111);color:var(--bg,#fff);font-weight:700;transition:top .15s}
+.skip:focus{top:12px}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+::selection{background:color-mix(in srgb,var(--accent,#d6ab4a) 82%,#000);color:var(--accent-ink,#fff)}
+.submit{position:relative;overflow:hidden;isolation:isolate}
+.submit::before{content:"";position:absolute;inset:-1px;z-index:-1;background:linear-gradient(110deg,transparent 32%,rgba(255,255,255,.32) 48%,transparent 64%);transform:translateX(-130%);transition:transform .7s var(--ease,ease);pointer-events:none}
+.submit:hover::before,.submit:focus-visible::before{transform:translateX(130%)}
+.dev-credit-v2::after{content:"";position:absolute;inset-inline:0;top:0;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent,#d6ab4a) 70%,transparent),transparent);opacity:.7;pointer-events:none}
+@media (hover:hover){
+  .panel{transition:box-shadow .35s var(--ease,ease),border-color .35s var(--ease,ease)}
+  .panel:hover{box-shadow:0 28px 70px -42px color-mix(in srgb,var(--accent,#d6ab4a) 55%,transparent);border-color:color-mix(in srgb,var(--accent,#d6ab4a) 38%,var(--line,#888))}
+  .plan{position:relative}
+  .plan::after{content:"";position:absolute;inset-inline:14px;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--accent,#d6ab4a),transparent);transform:scaleX(0);transform-origin:center;transition:transform .3s var(--ease,ease)}
+  .plan:hover::after,.plan:focus-visible::after{transform:scaleX(1)}
+  .action svg{transition:transform .2s var(--ease,ease)}
+  .action:hover svg{transform:translateY(-1px) scale(1.06)}
+  .dev-credit-v2{transition:transform .3s var(--ease,ease),box-shadow .3s var(--ease,ease)}
+  .dev-credit-v2:hover{transform:translateY(-2px);box-shadow:0 24px 50px -36px color-mix(in srgb,var(--accent,#d6ab4a) 55%,transparent)}
+}
+@media (prefers-reduced-motion:reduce){.submit::before{display:none}.panel,.plan::after,.action svg,.dev-credit-v2{transition:none}}
+/* == /2026 visual polish == */
+`;
+
 export const BASE_CSS = `
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scroll-behavior:smooth}
@@ -78,8 +167,6 @@ button{cursor:pointer;background:none;border:0}
 a{color:inherit}
 img,svg{max-width:100%}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-.skip{position:absolute;inset-inline-start:12px;top:-80px;z-index:100;padding:12px 18px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;transition:top .15s}
-.skip:focus{top:12px}
 .bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .page{position:relative;z-index:1;width:100%;max-width:var(--page-max);margin-inline:auto;padding:var(--pad);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:clamp(16px,3vw,28px)}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;min-height:52px}
@@ -382,8 +469,6 @@ if(pb){
     });
   }
 }
-var tk=$('tickerToggle');
-if(tk)tk.addEventListener('click',function(){var on=tk.parentNode.classList.toggle('is-paused');tk.setAttribute('aria-pressed',on?'true':'false')});
 var ps=$('posSearch');
 function norm(s){return s.replace(/[\u0623\u0625\u0622]/g,'\u0627').replace(/\u0629/g,'\u0647').replace(/\u0649/g,'\u064a').toLowerCase()}
 if(ps)ps.addEventListener('input',function(){
@@ -398,6 +483,13 @@ updateCount();
 export const UI_JS = String.raw`(function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
+var newsToggle=$('tickerToggle');
+if(newsToggle)newsToggle.addEventListener('click',function(){
+  var bar=newsToggle.closest('.newsbar')||newsToggle.parentNode;if(!bar)return;
+  var paused=bar.classList.toggle('is-paused');
+  newsToggle.setAttribute('aria-pressed',paused?'true':'false');
+  newsToggle.setAttribute('aria-label',paused?'تشغيل حركة الأخبار':'إيقاف حركة الأخبار');
+});
 var openEl=null,lastFocus=null;
 function focusables(m){return m.querySelectorAll('a[href],button:not([disabled]),input:not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])')}
 function pageEl(){return document.querySelector('.page')}
@@ -512,7 +604,7 @@ export function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-export function shell({ id, title, themeColor, css, bodyClass, logo, bg, content, scripts, noindex = true }) {
+export function shell({ id, title, themeColor, css, bodyClass, logo, bg, content, scripts, newsCta = false, noindex = true }) {
   return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -525,10 +617,11 @@ export function shell({ id, title, themeColor, css, bodyClass, logo, bg, content
 <meta name="color-scheme" content="${css.includes('--dark:1') ? 'dark' : 'light'}">
 ${noindex ? '<meta name="robots" content="noindex,nofollow">' : ''}
 <title>${esc(title)}</title>
-<style>${FONTS}${BASE_CSS}${DEV_CREDIT_CSS}${css}</style>
+<style>${FONTS}${BASE_CSS}${DEV_CREDIT_CSS}${NEWS_TICKER_CSS}${POLISH_CSS}${css}</style>
 </head>
 <body class="theme-${esc(id)}${bodyClass ? ' ' + bodyClass : ''}">
 <a class="skip" href="#main">تجاوز إلى المحتوى</a>
+${newsTickerHTML({ cta: newsCta })}
 <div class="bg" aria-hidden="true">${bg || ''}</div>
 <div class="page">
 ${content}

@@ -125,7 +125,7 @@ function loginPage(t) {
   ${plans(t)}
 </main>
 ${footer()}`;
-  return shell({ id: t.id, title: t.title, themeColor: t.themeColor, css: t.css, logo: t.logo, bg: t.bg, content, scripts: `<script>${LOGIN_JS}\n${UI_JS}</script>\n${modals()}` });
+  return shell({ id: t.id, title: t.title, themeColor: t.themeColor, css: t.css, logo: t.logo, bg: t.bg, content, newsCta: true, scripts: `<script>${LOGIN_JS}\n${UI_JS}</script>\n${modals()}` });
 }
 
 function statusPage(t) {

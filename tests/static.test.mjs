@@ -338,7 +338,11 @@ test('developer identity, WhatsApp contact and the custom license are present on
   for (const file of files) {
     const html = await read(file);
     assert.match(html, /class="dev-credit-v2/, `${file}: developer credit card`);
-    assert.match(html, /المهندس زياد/, `${file}: developer name`);
+    assert.match(html, /ZEIDEXSOFT/, `${file}: developer brand`);
+    assert.doesNotMatch(html, /المهندس زياد/, `${file}: personal name removed`);
+    assert.match(html, /class="newsbar"/, `${file}: news ticker`);
+    assert.match(html, /id="tickerToggle"/, `${file}: news ticker pause control`);
+    assert.match(html, /aria-label="أخبار الشبكة"/, `${file}: news ticker label`);
     assert.match(html, /class="dev-wa"/, `${file}: floating WhatsApp button`);
     assert.match(html, /https:\/\/wa\.me\/message\/RKVSFWSR5GI2A1/, `${file}: WhatsApp link`);
     assert.match(html, /https:\/\/github\.com\/zeiad6/, `${file}: GitHub link`);
