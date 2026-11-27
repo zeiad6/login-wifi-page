@@ -51,16 +51,15 @@ gh repo view zeiad6/login-wifi-page --json description,repositoryTopics
 
 ### 2. صفحة عرض حقيقية (مهم)
 
-> **قبل الفهرسة:** ادفع إصدار 1.1.0 إلى `main` أولاً. المستودع العام لا يزال على الكود القديم (8 قوالب)، وأي فهرسة قبل الدفع ستشير إلى نسخة ناقصة.
+> **حالة النشر:** إصدار 1.1.0 مدفوع إلى `main` ومنشور. GitHub Pages مفعّل بمصدر **GitHub Actions**، وworkflow **Deploy live demo** نجح.
 
-البناء والنشر جاهزان في `.github/workflows/pages.yml`، لكن GitHub Pages لم يُفعَّل بعد. لتحسين الفهرسة:
+العنوان الحالي: `https://zeiad6.github.io/login-wifi-page/`. لتحسين الفهرسة:
 
-1. ادفع `main`، ثم فعّل GitHub Pages من `Settings → Pages` واختر **GitHub Actions** كمصدر (وليس `/ (root)`).
-2. شغّل workflow **Deploy live demo** أو انتظر الدفع إلى `main`. يبني `scripts/build-demo.mjs` مجلد `_site/` ببيانات RouterOS تجريبية.
-3. سيكون العنوان: `https://zeiad6.github.io/login-wifi-page/`
-4. أضف هذا العنوان إلى وصف المستودع (Homepage) وإلى `llms.txt` بعد نجاح أول نشر.
-5. أضف `sitemap.xml` و`robots.txt` بعد التأكد من نجاح النشر، وليس قبل ذلك.
-6. نسخة العرض لا تحتوي أسراراً: كل placeholders استُبدلت بقيم `DEMO-*` وهمية، والنماذج تعرض تنبيهاً ولا ترسل بيانات. راجع `_site/` قبل النشر إذا غيّرت الصفحات.
+1. تأكد أن **Settings → Pages → Source** ما زال **GitHub Actions** (وليس `/ (root)`).
+2. أي دفع إلى `main` يعيد بناء `_site/` عبر `scripts/build-demo.mjs` وينشره تلقائياً ببيانات RouterOS تجريبية.
+3. العنوان مضاف إلى **Homepage** في إعدادات المستودع، و`llms.txt` وREADME يذكرانه بالفعل.
+4. أضف `sitemap.xml` و`robots.txt` كخطوة تحسين تالية، وليس قبل التأكد من نجاح النشر.
+5. نسخة العرض لا تحتوي أسراراً: كل placeholders استُبدلت بقيم `DEMO-*` وهمية، والنماذج تعرض تنبيهاً ولا ترسل بيانات. راجع `_site/` قبل النشر إذا غيّرت الصفحات.
 
 ### 3. إصدار موقّع
 
