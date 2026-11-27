@@ -295,7 +295,7 @@ h1{font-family:var(--font-display);font-size:var(--h1);line-height:1.12;font-wei
 @keyframes draw{to{stroke-dashoffset:0}}
 @media (min-width:820px){.stage{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);align-items:start}.hero{grid-column:1/-1}.panel{grid-column:2;grid-row:2/4}.actions{grid-column:1;grid-row:2;align-self:start}.plans{grid-column:1/-1}}
 @media (min-width:600px){.modal{align-items:center;padding:24px}.plan-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
 @media print{.bg,.actions,.dev-credit,.foot{display:none!important}body{background:#fff;color:#000}.page{max-width:none;padding:0}.panel{box-shadow:none;border:1px solid #999}}
 `;
 

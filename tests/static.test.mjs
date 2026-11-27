@@ -227,6 +227,16 @@ test('dist manifest is present, sorted and covers every theme page', async () =>
   }
 });
 
+test('minified pages never contain invalid NaNs CSS values', async () => {
+  for (const theme of THEMES) {
+    for (const page of PAGES) {
+      const html = await read(`dist/themes/${theme}/${page}.html`);
+      assert.doesNotMatch(html, /\bNaNs\b/, `${theme}/${page}: invalid minified CSS`);
+    }
+  }
+  assert.doesNotMatch(await read('dist/vouchers/vouchers.html'), /\bNaNs\b/, 'vouchers: invalid minified CSS');
+});
+
 test('no committed secrets, weak default credentials or external scripts', async () => {
   const candidates = [
     'scripts/elbasha_turnkey.rsc',

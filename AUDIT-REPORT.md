@@ -198,9 +198,9 @@
 
 | المقياس | القيمة |
 | :--- | :--- |
-| إجمالي صفحات المصدر | 2501.7KB |
-| إجمالي `dist/` | 2375.6KB |
-| نسبة التصغير | **−5.0%** |
+| إجمالي صفحات المصدر | 2501.8KB |
+| إجمالي `dist/` | 2375.4KB |
+| نسبة التصغير | **−5.1%** |
 | أكبر صفحة | `holographic-future/login.html` — 63.0KB (gzip 16.8KB) |
 | عدد المكتبات الخارجية | 0 (QR مكتبة محلية واحدة في Voucher Studio فقط) |
 | الخطوط | محلية مقتطعة، 25–35KB لكل وزن |
@@ -248,13 +248,13 @@
 | فحص ESLint | `npm run lint` | ✅ نجح |
 | فحص RouterOS | `npm run check:rsc` | ✅ نجح (بنية + أمان) |
 | فحص الأسرار | `npm run check:secrets` | ✅ لا أسرار |
-| Static HTML/CSS/JS/ثيمات/معاينات/manifest/AI files | `npm run test:static` | ✅ 16/16 |
+| Static HTML/CSS/JS/ثيمات/معاينات/manifest/AI files | `npm run test:static` | ✅ 17/17 |
 | البناء | `npm run build` | ✅ 13 قالباً |
 | قابلية إعادة البناء | `npm run build:check` | ✅ مطابق SHA-256 |
 | بناء نسخة العرض | `npm run build:demo` | ✅ `_site/` بـ13 قالباً وبلا placeholders |
 | Playwright للقوالب | `node --test tests/themes.test.mjs` | ✅ 77/77 |
 | Voucher Studio | `node --test tests/vouchers.test.mjs` | ✅ 16/16 |
-| **الإجمالي** | `npm test` | ✅ **109/109** (16 static + 77 themes + 16 vouchers) |
+| **الإجمالي** | `npm test` | ✅ **110/110** (17 static + 77 themes + 16 vouchers) |
 | الأداء | `npm run perf` | ✅ تقرير كامل (13 قالباً + Voucher Studio) |
 | CI | GitHub Actions | ✅ ملف صالح؛ لم يُشغَّل على GitHub في هذه الجلسة |
 
@@ -340,7 +340,7 @@
 - **عدد صفحات القوالب:** 52
 - **حالة البناء:** ✅ ناجح وقابل لإعادة البناء
 - **حالة الفحوص الأساسية:** ✅ lint + RouterOS + secrets + static
-- **حالة الاختبارات:** ✅ 109/109 (16 static + 77 Playwright للقوالب + 16 لاستوديو الكروت)
+- **حالة الاختبارات:** ✅ 110/110 (17 static + 77 Playwright للقوالب + 16 لاستوديو الكروت)
 - **المعاينات:** ✅ 13 PNG + 13 WebP و4 صور كروت + GIF مولدة من الصفحات النهائية
 - **`dist/`:** مضمّن مع `manifest.json` (حجم + SHA-256 لكل ملف)
 - **الترخيص:** El Basha Net License 1.0 — استخدام شخصي وتجاري مسموح مع حفظ حقوق المؤلف وروابط المطور، ومنع إعادة بيع حزمة القوالب كمنتج مستقل بدون إذن كتابي. الخطوط SIL OFL 1.1 ومكتبة QR MIT.
