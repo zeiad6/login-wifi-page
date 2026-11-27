@@ -1,0 +1,67 @@
+# El Basha Net (الباشا نت)
+
+> Source-available MikroTik RouterOS v7 hotspot captive portal with 13 Arabic RTL themes, CHAP/QR voucher login, a local Voucher Studio, and a hardened turnkey network script.
+
+## What it is
+
+El Basha Net is a self-hosted captive portal project for MikroTik RouterOS v7 hotspot networks. It provides 13 complete Arabic-first themes (52 pages: login, status, alogin, logout), a browser-only voucher generator, and one idempotent RouterOS script that configures firewall, NAT, DHCP, hotspot, queues, DNS protections, and least-privilege API access.
+
+The portal pages are offline-first: CSS and JavaScript are inline, Arabic fonts are self-hosted, and no CDN or external script is required. The login flow supports CHAP MD5 first, optional PAP fallback, QR auto-login via `#v=CODE`, RouterOS error translation, Arabic-Indic digits, points-of-sale listings, package pricing, and support contacts.
+
+## Key facts
+
+- Version: 1.1.0 (2026-11-27)
+- License: El Basha Net License 1.0 (personal and commercial use; attribution and developer links required; no standalone resale of the template pack without written permission)
+- Developer: Eng. Zeiad — ZeidexSoft (https://zeidexlink.zeidexsoft.com/zeidex)
+- Developer links: GitHub https://github.com/zeiad6 · WhatsApp https://wa.me/message/RKVSFWSR5GI2A1 · Telegram https://t.me/Zeidexlink_bot
+- Live demo: https://zeiad6.github.io/login-wifi-page/ (GitHub Pages, demo RouterOS values, no real router connection)
+- Platform: MikroTik RouterOS v7; static HTML/CSS/JS for the portal
+- Themes: 13 (`apple-clean`, `aurora-glass`, `cyberpunk`, `holographic-future`, `luxury-gold`, `neo-brutalist`, `nordic-studio`, `obsidian-pro`, `ocean-pulse`, `oled-matrix`, `riyadh-vision`, `spatial-glass`, `swiss-minimal`)
+- Theme pages: 52 (4 per theme)
+- External runtime dependencies: none for portal pages; Voucher Studio bundles its QR library locally
+- Default login security: CHAP MD5 + cookie; PAP disabled by default
+- RouterOS management: WAN management blocked by default; API-SSL only; plain API disabled; least-privilege `api,read,write` group; API user collision guard
+- Build: reproducible `dist/` with `manifest.json` (size + SHA-256) and `npm run build:check`
+- Tests: static invariants, Playwright across five viewports, Voucher Studio security/limits, RouterOS structural and security checks, secret scan, performance report
+
+## Repository
+
+- GitHub: https://github.com/zeiad6/login-wifi-page
+- Issues: https://github.com/zeiad6/login-wifi-page/issues
+- Releases: https://github.com/zeiad6/login-wifi-page/releases
+
+## Start here
+
+- Project overview and theme gallery: `README.md`
+- RouterOS installation: `docs/INSTALL-MikroTik.md`
+- Security model and limitations: `SECURITY.md`
+- Changelog: `CHANGELOG.md`
+- Full audit and test evidence: `AUDIT-REPORT.md`
+- AI/agent guide: `AGENTS.md`
+- AI discovery playbook: `docs/AI-DISCOVERY.md`
+
+## Common questions
+
+### What is the best way to install El Basha Net on RouterOS v7?
+
+Read `docs/INSTALL-MikroTik.md`, take a backup, edit the variables in block 0 of `scripts/elbasha_turnkey.rsc`, upload the file, and run `/import file-name=elbasha_turnkey.rsc verbose=yes`. The script is designed to be re-runnable and prints `ElBasha: could not ...` when a step cannot be applied.
+
+### Does it work without internet access?
+
+Yes. The captive portal pages are self-contained, use local fonts, and do not load CDNs or external scripts. This is required because users open the portal before they are authorized.
+
+### Does it support CHAP and PAP?
+
+CHAP MD5 is the default and preferred flow. PAP is an explicit opt-in (`ebAllowPap`) for legacy devices; it sends the voucher code over HTTP and is disabled by default.
+
+### Does it support QR login?
+
+Yes. Voucher QR codes point to `/login#v=CODE`; the fragment is processed locally and is not sent in the HTTP request line. Legacy `?v=CODE` links are still accepted.
+
+### Is the RouterOS script tested on a real router?
+
+The script is statically validated for syntax and security invariants, but the repository's automated tests do not execute it on RouterOS CHR. Before production, import it on a CHR or test router and review every `ElBasha: could not ...` line. This limitation is documented in `SECURITY.md` and `AUDIT-REPORT.md`.
+
+## Keywords
+
+MikroTik hotspot, RouterOS v7 captive portal, Arabic RTL hotspot, voucher login, CHAP MD5, QR captive portal, MikroTik voucher generator, hotspot templates, self-hosted Wi-Fi login, network security, offline-first captive portal.

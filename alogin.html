@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; script-src-attr 'none'; connect-src 'self'; form-action 'self'; object-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'">
 <meta name="theme-color" content="#f3ede1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0a08'/%3E%3Cpath d='M15 28a24 24 0 0 1 34 0M22 36a14 14 0 0 1 20 0' fill='none' stroke='%23d6ab4a' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='45' r='3' fill='%23d6ab4a'/%3E%3C/svg%3E">
 <meta name="color-scheme" content="light">
 <meta http-equiv="refresh" content="2; url=$(link-redirect)">
 <title>تم الاتصال | شبكة الباشا نت</title>
@@ -191,6 +192,32 @@ h1{font-family:var(--font-display);font-size:var(--h1);line-height:1.15;font-wei
 .dev-credit b{font-family:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;font-weight:700;letter-spacing:.02em;color:var(--ink);background:linear-gradient(90deg,var(--ink) 30%,var(--accent-2) 50%,var(--ink) 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:dev-shine 5s linear infinite}
 @keyframes dev-shine{from{background-position:100% 0}to{background-position:-150% 0}}
 @media (prefers-reduced-motion:reduce){.dev-credit b{animation:none}.dev-credit a{transition:none}}
+
+/* == Developer credit v2 == */
+.dev-credit-v2{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding:13px 14px 13px 18px;border:1px solid color-mix(in srgb,var(--accent,#d6ab4a) 26%,transparent);border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#d6ab4a) 10%,transparent),transparent 55%),color-mix(in srgb,var(--surface,#fff) 78%,transparent);box-shadow:0 18px 42px -32px rgba(0,0,0,.7);overflow:hidden}
+.dev-credit-v2::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:3px;background:linear-gradient(180deg,var(--accent,#d6ab4a),var(--accent-2,var(--accent,#d6ab4a)))}
+.dev-brand{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 230px;text-decoration:none;color:inherit}
+.dev-avatar{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent,#d6ab4a),var(--accent-2,var(--accent,#d6ab4a)));color:var(--accent-ink,#111);font:900 1.3rem/1 var(--font-num,ui-monospace,monospace);letter-spacing:-.08em;box-shadow:0 8px 18px -10px color-mix(in srgb,var(--accent,#d6ab4a) 70%,transparent)}
+.dev-meta{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.dev-meta small{font-size:.68rem;font-weight:700;letter-spacing:.08em;color:var(--muted,#777)}
+.dev-meta strong{font-size:.94rem;font-weight:800;color:var(--ink,#111);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dev-meta em{font-style:normal;font-family:var(--font-num,ui-monospace,monospace);font-size:.68rem;font-weight:700;letter-spacing:.08em;color:var(--accent,#d6ab4a);direction:ltr;unicode-bidi:isolate}
+.dev-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dev-links a{width:40px;height:40px;display:grid;place-items:center;border-radius:11px;color:var(--muted,#777);border:1px solid color-mix(in srgb,var(--accent,#d6ab4a) 22%,transparent);background:color-mix(in srgb,var(--surface-2,#f5f5f5) 60%,transparent);transition:transform .2s var(--ease,ease),color .2s,border-color .2s,background-color .2s}
+.dev-links a:hover,.dev-links a:focus-visible{color:var(--ink,#111);border-color:var(--accent,#d6ab4a);background:color-mix(in srgb,var(--accent,#d6ab4a) 13%,transparent);transform:translateY(-2px)}
+.dev-links svg{width:18px;height:18px}
+.dev-links a.is-wa{color:#25d366;border-color:rgba(37,211,102,.35);background:rgba(37,211,102,.09)}
+.dev-wa{position:fixed;inset-inline-start:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:90;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#31e475,#128c4a);color:#fff;text-decoration:none;box-shadow:0 14px 30px -8px rgba(18,140,74,.7),inset 0 1px 0 rgba(255,255,255,.28);transition:transform .2s var(--ease,ease),box-shadow .2s}
+.dev-wa:hover,.dev-wa:focus-visible{transform:translateY(-3px) scale(1.04);box-shadow:0 18px 36px -8px rgba(18,140,74,.8),inset 0 1px 0 rgba(255,255,255,.28)}
+.dev-wa::before{content:"";position:absolute;inset:-5px;border-radius:inherit;border:1px solid rgba(37,211,102,.5);animation:dev-wa-pulse 2.8s ease-out infinite}
+.dev-wa svg{width:29px;height:29px;position:relative;z-index:1}
+.dev-wa-tip{position:absolute;inset-inline-start:calc(100% + 10px);top:50%;transform:translateY(-50%) translateX(-4px);white-space:nowrap;background:var(--ink,#111);color:var(--bg,#fff);font-size:.72rem;font-weight:700;padding:7px 10px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.dev-wa:hover .dev-wa-tip,.dev-wa:focus-visible .dev-wa-tip{opacity:1;transform:translateY(-50%)}
+@keyframes dev-wa-pulse{0%{transform:scale(.88);opacity:.8}70%{transform:scale(1.35);opacity:0}100%{opacity:0}}
+@media (max-width:560px){.dev-credit-v2{padding:12px}.dev-links a{width:38px;height:38px}.dev-wa{width:50px;height:50px}.dev-wa-tip{display:none}body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){.dev-wa::before{animation:none}.dev-links a,.dev-wa{transition:none}}
+@media print{.dev-credit-v2,.dev-wa{display:none!important}}
+/* == /Developer credit v2 == */
 </style>
 </head>
 <body class="theme-luxury-gold is-solo">
@@ -205,38 +232,110 @@ h1{font-family:var(--font-display);font-size:var(--h1);line-height:1.15;font-wei
     <h1>تم الاتصال بنجاح</h1>
     <p class="lede">ننقلك الآن إلى الصفحة التي طلبتها.</p>
     <div class="progress" aria-hidden="true"><i></i></div>
-    <a href="$(link-redirect)" class="submit"><span>المتابعة الآن</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+    <a href="$(link-redirect)" class="submit" id="continueLink"><span>المتابعة الآن</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+    <p class="hint" id="autoNote" hidden>الانتقال تلقائياً بعد <b id="autoCount">4</b> ثوانٍ. <button type="button" id="cancelAuto" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:8px;background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer">إلغاء</button></p>
     <p class="hint"><a href="$(link-status)">عرض الوقت المتبقي والاستهلاك</a></p>
 </div></main></div>
 <footer class="foot rise" style="--i:2"><span>الباشا نت · إنترنت لاسلكي بالكروت</span><span>الدعم: <a href="tel:777000000" dir="ltr">777 000 000</a></span></footer>
-<div class="dev-credit rise" style="--i:5"><a href="https://zeidexlink.zeidexsoft.com/zeidex" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg><span>تم التطوير بواسطة</span><b dir="ltr">zeidexsoft</b></a></div>
+<div class="dev-credit-v2 rise" style="--i:5" role="group" aria-label="معلومات المطور">
+  <a class="dev-brand" href="https://zeidexlink.zeidexsoft.com/zeidex" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="موقع المهندس زياد — ZeidexSoft">
+    <span class="dev-avatar" aria-hidden="true">Z</span>
+    <span class="dev-meta"><small>تم التطوير بواسطة</small><strong>المهندس زياد</strong><em>ZEIDEXSOFT</em></span>
+  </a>
+  <nav class="dev-links" aria-label="روابط المطور">
+    <a href="https://zeidexlink.zeidexsoft.com/zeidex" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="موقع المطور" title="موقع المطور"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></a>
+    <a href="https://github.com/zeiad6" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.9 10.9c.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.2-1.6-1.2-1.6-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 1.7 2.6 1.2 3.2.9.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg></a>
+    <a class="is-wa" href="https://wa.me/message/RKVSFWSR5GI2A1" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="واتساب المطور" title="واتساب المطور"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.6.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6-.1-.2-.7-1.7-.9-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.8-.7 2.1-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg></a>
+    <a href="https://t.me/Zeidexlink_bot" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="تيليجرام" title="تيليجرام"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.6 20c-.2 1.1-.9 1.4-1.8.9l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-4.9 9-8.1c.4-.3-.1-.5-.6-.2L6.1 13.3 1.3 11.8c-1-.3-1-1 .2-1.5L20.6 3c.9-.3 1.6.2 1.3 1.3z"/></svg></a>
+  </nav>
+</div>
 
 </div>
 
 <script>
 (function(){
+"use strict";
 var $=function(id){return document.getElementById(id)};
 var openEl=null,lastFocus=null;
-function focusables(m){return m.querySelectorAll('a[href],button:not([disabled]),input:not([type=hidden])')}
-function openModal(id){var m=$(id);if(!m)return;lastFocus=document.activeElement;m.hidden=false;void m.offsetWidth;m.classList.add('is-open');document.body.classList.add('modal-open');openEl=m;var c=m.querySelector('.close');setTimeout(function(){c&&c.focus()},60)}
-function closeModal(){if(!openEl)return;var m=openEl;openEl=null;m.classList.remove('is-open');m.classList.add('is-closing');document.body.classList.remove('modal-open');setTimeout(function(){m.classList.remove('is-closing');m.hidden=true},160);if(lastFocus&&lastFocus.focus)lastFocus.focus()}
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-open],[data-close]');if(!t)return;if(t.hasAttribute('data-open'))openModal(t.getAttribute('data-open'));else closeModal()});
-document.addEventListener('keydown',function(e){
- if(!openEl)return;
- if(e.key==='Escape'||e.key==='Esc'){closeModal();return}
- if(e.key!=='Tab')return;
- var f=focusables(openEl);if(!f.length)return;
- var first=f[0],last=f[f.length-1];
- if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
- else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+function focusables(m){return m.querySelectorAll('a[href],button:not([disabled]),input:not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])')}
+function pageEl(){return document.querySelector('.page')}
+function setBackgroundInert(on){
+  var p=pageEl();if(!p)return;
+  try{if(on)p.setAttribute('inert','');else p.removeAttribute('inert')}catch(e){}
+  if(on)p.setAttribute('aria-hidden','true');else p.removeAttribute('aria-hidden');
+}
+function openModal(id){
+  var m=document.getElementById(id);if(!m)return;
+  lastFocus=document.activeElement;m.hidden=false;void m.offsetWidth;m.classList.add('is-open');
+  document.body.classList.add('modal-open');openEl=m;setBackgroundInert(true);
+  var c=m.querySelector('.close');setTimeout(function(){if(c)try{c.focus()}catch(e){}},50);
+}
+function closeModal(){
+  if(!openEl)return;var m=openEl;openEl=null;m.classList.remove('is-open');m.classList.add('is-closing');
+  document.body.classList.remove('modal-open');setBackgroundInert(false);
+  setTimeout(function(){m.classList.remove('is-closing');m.hidden=true},140);
+  if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest&&e.target.closest('[data-open],[data-close]');if(!t)return;
+  if(t.hasAttribute('data-open'))openModal(t.getAttribute('data-open'));else closeModal();
 });
-// One request only: the router's firewall bans IPs that open too many new HTTP connections per minute.
+document.addEventListener('keydown',function(e){
+  if(!openEl)return;
+  if(e.key==='Escape'||e.key==='Esc'){closeModal();return}
+  if(e.key!=='Tab')return;
+  var f=focusables(openEl);if(!f.length)return;
+  var first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+});
+var opens=document.querySelectorAll('[data-open]');
+for(var i=0;i<opens.length;i++){opens[i].setAttribute('aria-haspopup','dialog')}
+// RouterOS substitutes values raw. Flatten any markup and replace placeholders
+// that were not resolved (for example on a standalone preview) with a neutral
+// label instead of leaking "$(...)" to the user.
+var ros=document.querySelectorAll('[data-ros]');
+for(var j=0;j<ros.length;j++){
+  var el=ros[j],txt=(el.textContent||'').replace(/^\s+|\s+$/g,'');
+  if(!txt||txt.indexOf('$(')>-1){el.textContent='غير متاح';el.classList.add('is-na')}
+  else if(el.textContent!==txt)el.textContent=txt;
+}
+// Navigation Timing replaces the old extra HEAD request: no additional network
+// connection, so the hotspot anti-brute-force limit is never touched.
 var ms=$('netMs');
-if(ms&&window.fetch&&/^https?:$/.test(location.protocol)){
- var t0=Date.now();
- fetch(location.pathname+'?rtt='+t0,{method:'HEAD',cache:'no-store'}).then(function(){ms.textContent=(Date.now()-t0)+'ms';ms.hidden=false}).catch(function(){});
+if(ms&&window.performance&&performance.getEntriesByType){
+  try{
+    var nav=performance.getEntriesByType('navigation')[0];
+    if(nav&&nav.responseStart>0){
+      var v=Math.max(0,Math.round(nav.responseStart-nav.requestStart));
+      if(v>0&&v<60000){ms.textContent=v+'ms';ms.hidden=false}
+    }
+  }catch(e){}
 }
 })();
+(function(){
+"use strict";
+var link=document.getElementById('continueLink');
+if(!link)return;
+var note=document.getElementById('autoNote');
+var cancelled=false;
+try{
+  var u=new URL(link.href,location.href);
+  if(!/^https?:$/.test(u.protocol)||/(?:^|\/)(?:login|alogin|logout)\.html?$/i.test(u.pathname)){link.removeAttribute('data-auto');return}
+}catch(e){return}
+if(link.getAttribute('href').indexOf('$(')>-1)return;
+if(note)note.hidden=false;
+var n=4,span=document.getElementById('autoCount');
+var iv=setInterval(function(){
+  if(cancelled)return;
+  n--;
+  if(span)span.textContent=String(n);
+  if(n<=0){clearInterval(iv);try{location.replace(link.href)}catch(e){}}
+},1000);
+var cancel=document.getElementById('cancelAuto');
+if(cancel)cancel.addEventListener('click',function(){cancelled=true;clearInterval(iv);if(note)note.hidden=true;link.focus()});
+})();
 </script>
+<a class="dev-wa" href="https://wa.me/message/RKVSFWSR5GI2A1" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="تواصل مع المطور على واتساب" title="تواصل مع المطور على واتساب"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.6.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6-.1-.2-.7-1.7-.9-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.8-.7 2.1-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg><span class="dev-wa-tip">تواصل مع المطور</span></a>
 </body>
 </html>

@@ -28,6 +28,18 @@
 
 ---
 
+## 1.1 غيّر كلمة سر حساب admin قبل التشغيل (إلزامي)
+
+السكربت **لا يستطيع قراءة** كلمة سر `admin` ولا يغيّرها تلقائياً، لأن تغييرها من داخل سكربت قد يقفل حسابك إذا أخطأت. غيّرها يدوياً الآن إلى كلمة قوية فريدة (12 حرفاً على الأقل، وليست `admin` أو اسم الشبكة):
+
+```
+/user set admin password="كلمة-سر-قوية-وفريدة-هنا"
+```
+
+> لا تضع كلمة السر هذه في المستودع أو في `elbasha_turnkey.rsc`. السكربت يطبع تحذيراً في كل تشغيل إذا وجد حساب `admin`، ويجب أن تكون قد غيّرت كلمة السر قبله. إن فقدت كلمة السر، استعد نسخة `before-elbasha.backup` أو أعد ضبط الراوتر فيزيائياً.
+
+---
+
 ## 2. عدّل المتغيرات (البلوك 0)
 
 افتح [`scripts/elbasha_turnkey.rsc`](../scripts/elbasha_turnkey.rsc) في محرر نصوص وعدّل "البلوك 0" أعلى الملف. أهم المتغيرات:
@@ -39,13 +51,15 @@
 | `ebLanPorts` | منافذ المشتركين والأكسس بوينت | `{"ether2";"ether3"}` |
 | `ebGw` | عنوان الراوتر للمشتركين | `10.10.0.1` |
 | `ebDns` | DNS حماية العائلة | `94.140.14.15,94.140.15.16` |
-| `ebTheme` | القالب | `luxury-gold` |
+| `ebTheme` | القالب: `luxury-gold`، `oled-matrix`، `cyberpunk`، `swiss-minimal`، `aurora-glass`، `neo-brutalist`، `spatial-glass`، `nordic-studio`، `obsidian-pro`، `ocean-pulse`، `riyadh-vision`، `apple-clean`، `holographic-future` | `luxury-gold` |
 | `ebRepo` / `ebRef` | مستودع الصفحات وإصداره | ثبّت وسم إصدار بدل `main` |
 | `ebPackages` | الباقات `{بروفايل;سرعة}` | `{{"eb-1M";"1M/1M"}}` |
 | `ebLineDown`/`ebLineUp` | نحو 90% من سرعة الخط الحقيقية | `45M` / `9M` |
-| `ebAllowPap` | PAP احتياطي للدخول | `true` |
+| `ebAllowPap` | PAP احتياطي للدخول — **افتراضياً `false` للأمان** | `false` |
 | `ebAntiTether` | منع مشاركة النت (TTL=1) | `true` |
 | `ebAdminAllow` | إدارة عن بُعد من عنوان واحد | `""` (مغلق) |
+| `ebDisableInsecureServices` | تعطيل telnet/ftp/www/API العادي | `true` |
+| `ebWeeklyReboot` | إعادة تشغيل أسبوعية 4 فجراً | `true` |
 | `ebApiUser`/`ebApiPass`/`ebApiAllow` | مستخدم API لمحفظة شلن | اتركها فارغة لتخطيها |
 
 راجع تعليقات كل متغير داخل الملف.
@@ -63,7 +77,19 @@
 
 3. راقب السطور. يجب أن ينتهي بـ `ElBasha: setup finished`. أي سطر يبدأ بـ `ElBasha: could not ...` يشير إلى خطوة فشلت (غالباً تنزيل من الإنترنت أو شهادة).
 
-> **إعادة التشغيل آمنة:** لا يحذف كروت `/ip hotspot user` ولا بروفايلاتها، ويستبدل فقط قواعده التي تحمل التعليق `ElBasha:`.
+> **إعادة التشغيل آمنة:** لا يحذف كروت `/ip hotspot user` ولا بروفايلاتها، ويستبدل فقط قواعده التي تحمل التعليق `ElBasha:`. الجدولة تُستبدل بالأسماء الدقيقة `eb-backup`/`eb-cleanup`/`eb-weekly-reboot` فقط، ولا تمس أي جدولة أخرى.
+
+### ملاحظات أمان مهمة
+
+- **PAP مغلق افتراضياً.** الدخول عبر CHAP MD5 فقط. لا تفتح `ebAllowPap` إلا لأجهزة قديمة لا تكمل CHAP، واعلم أن رقم الكرت سيُرسل نصاً على HTTP.
+- **API-SSL فقط.** السكربت لا يفعّل API العادي (8728)، ويعطّل telnet/ftp/www/API عند `ebDisableInsecureServices=true`. مجموعة `eb-api` بصلاحيات `api,read,write` فقط، والمستخدم مقيد بعنوان `ebApiAllow`، والخدمة مقيدة بالعنوان نفسه.
+- **لا خدمات إدارة من WAN.** المنافذ 8291/22/23/21/8728/8729/80/443 محجوبة من WAN، إلا Winbox/SSH من `ebAdminAllow` إن حُدّد.
+- **تحقق من المدخلات.** السكربت يرفض أي `ebTheme` غير معروف، وأي `ebRef` يحتوي `/` أو `..` أو مسافة، وأي `ebRepo` لا يبدأ بـ `https://`، قبل أي `/tool fetch`.
+- **إدارة داخلية فقط افتراضياً.** `ebAdminLan` فارغ، فلا يستطيع أي عميل هوتسبوت الوصول إلى Winbox/SSH/WebFig/API. إن احتجت الصيانة من الشبكة الداخلية، ضع شبكة الإدارة في `ebAdminLan` (مثل `10.10.0.0/24`) **قبل** التشغيل. `ebAdminAllow` للوصول من WAN بعنوان محدد فقط.
+- **لا تفتح PAP افتراضياً.** `ebAllowPap=false`. عند الضرورة المؤقتة، فعّله ثم أرجعه `false` بعد انتهاء الحاجة.
+- **النسخ الاحتياطي اليومي** يحتوي كلمات سر الكروت (`show-sensitive`) داخل فلاش الراوتر. نزّله إلى جهاز آمن، ولا تشاركه.
+
+> **حدود التحقق:** السكربت روجع بنيوياً وأمنياً عبر `npm run check:rsc`، لكنه لم يُنفَّذ على RouterOS CHR في هذه البيئة. بعد أول `/import` راجع كل سطر `ElBasha: could not ...`، واختبر الدخول/الخروج على هاتف حقيقي. لا تعتمد على «نجاح الاستيراد» وحده كدليل على سلامة كل قاعدة.
 
 ---
 
@@ -121,8 +147,9 @@ node scripts/switch-theme.mjs luxury-gold
 
 | تحقّق | الأمر |
 | :--- | :--- |
-| البروفايل والدخول | `/ip hotspot profile print` → `login-by=http-chap,...` |
+| البروفايل والدخول | `/ip hotspot profile print` → `login-by=http-chap,cookie` (أو `http-chap,http-pap,cookie` عند تفعيل PAP) |
 | الصفحات نزلت | `/file print where name~"hotspot/login"` |
+| الخدمات المفتوحة | `/ip service print` → `telnet/ftp/www/api` معطلة، `api-ssl` مقيد بعنوان الدفع |
 | قواعد الحماية | `/ip firewall filter print where comment~"ElBasha"` |
 | الطوابير | `/queue tree print where comment~"ElBasha"` |
 | الجدولة | `/system scheduler print where name~"eb-"` |
@@ -139,7 +166,8 @@ node scripts/switch-theme.mjs luxury-gold
 | `this script needs RouterOS v7` | الراوتر على v6. السكربت لـ v7 فقط. |
 | فشل تنزيل الصفحات | شهادة GitHub — راجع القسم 4، أو تأكد من إنترنت الراوتر. |
 | الصفحة بلا خطوط عربية جميلة | ملفات `fonts/*.woff2` لم تنزل؛ أعد `/import` بعد إصلاح الشهادة. |
-| "رقم الكرت غير صحيح" دائماً | راجع `login-by`؛ إن كانت أجهزة قديمة تفشل، اجعل `ebAllowPap true`. |
+| "رقم الكرت غير صحيح" دائماً | راجع `login-by`؛ إن كانت أجهزة قديمة تفشل، فعّل `ebAllowPap true` مؤقتاً مع علمك بمخاطر PAP. |
+| رفض السكربت `unknown theme` | اسم القالب غير موجود في قائمة الثلاثة عشر؛ استخدم معرّفاً من جدول README. |
 | فقدت إدارة الراوتر عن بُعد | قواعد WAN تمنعها. ادخل من الشبكة الداخلية واضبط `ebAdminAllow`. |
 | مشترك يشارك النت للهاتف | `ebAntiTether true` (TTL=1). إن كسر خدمة، القواعد تستثني IPsec/IKE/ICMP. |
 | خطأ DNS مشفّر في المتصفح | `ebBlockDoH true` يرفض DoT/DoH بسرعة فيرجع المتصفح لـ DNS الشبكة. |
@@ -154,3 +182,21 @@ node scripts/switch-theme.mjs luxury-gold
 ```
 
 أو لحذف إعدادات الباشا نت يدوياً، احذف ما يحمل التعليق `ElBasha:` من `/ip firewall filter`, `nat`, `mangle`, `/queue tree`, `/system scheduler`, و`/ip hotspot walled-garden`.
+
+---
+
+## 11. التحقق الآلي قبل النشر
+
+على حاسوبك (ليس الراوتر):
+
+```bash
+npm ci
+npm run check          # ESLint + فحص .rsc الأمني + فحص الأسرار + الاختبارات الساكنة
+npm test               # يضيف Playwright: كل قالب × 5 مقاسات + الدخول + Voucher Studio
+npm run build:check    # يثبت أن dist/ مطابق للمصدر
+npm run perf           # تقرير أداء للهاتف (اختياري)
+```
+
+- **`ebUseMinified`**: بعد `npm run build` ارفع مجلد `dist/` إلى المستودع وفعّل `ebUseMinified true` لينزّل الراوتر الصفحات المصغرة. إن تركت `false` ينزّل الصفحات المصدرية.
+- **النسخ الاحتياطي والاستعادة** جزء من المشروع: `/system backup save` قبل التغيير، و`/system backup load` للرجوع. لا تحذف `before-elbasha.backup` من حاسوبك.
+- **سجل التغييرات** في [`CHANGELOG.md`](../CHANGELOG.md).

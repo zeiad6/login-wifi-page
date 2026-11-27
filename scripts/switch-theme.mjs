@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const THEMES = ['oled-matrix', 'spatial-glass', 'nordic-studio', 'cyberpunk',
-  'swiss-minimal', 'aurora-glass', 'neo-brutalist', 'luxury-gold'];
+  'swiss-minimal', 'aurora-glass', 'neo-brutalist', 'luxury-gold',
+  'obsidian-pro', 'ocean-pulse', 'riyadh-vision', 'apple-clean', 'holographic-future'];
 const PAGES = ['login.html', 'status.html', 'alogin.html', 'logout.html'];
 
 const theme = process.argv[2];

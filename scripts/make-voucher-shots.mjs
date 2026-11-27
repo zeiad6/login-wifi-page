@@ -2,11 +2,12 @@
 // Renders the voucher studio for the README: one PNG per card design (a 3-card
 // row) and an animated GIF of the studio in use.
 //
-// Requirements: npm i --no-save playwright && npx playwright install chromium ; ffmpeg in PATH
+// Requirements: npm install (Playwright is a dev dependency) and ffmpeg in PATH.
 // Usage: node scripts/make-voucher-shots.mjs
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -31,7 +32,11 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const url = `${base}/vouchers/vouchers.html`;
 
 await mkdir(OUT, { recursive: true });
-const browser = await chromium.launch();
+// Use the distro Chromium when present (the Playwright package may be
+// installed without its own browser binary), then fall back to Playwright's.
+const executablePath = process.env.PLAYWRIGHT_CHROMIUM ||
+  ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome'].find((candidate) => existsSync(candidate));
+const browser = await chromium.launch({ executablePath, args: ['--no-sandbox'] });
 try {
   // One PNG per design: a 3-card preview row (one card per default category).
   for (const design of DESIGNS) {
@@ -46,23 +51,31 @@ try {
     await ctx.close();
   }
 
-  // Animated studio walkthrough: change design, edit a price, preview.
+  // Animated studio walkthrough. Screenshot frames + system ffmpeg avoid
+  // Playwright's optional video/ffmpeg download, which is often missing in CI.
   const dir = await mkdtemp(path.join(tmpdir(), 'vstudio-'));
-  const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 }, recordVideo: { dir, size: { width: 1180, height: 820 } } });
+  const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 } });
   const page = await ctx.newPage();
   await page.goto(url);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(800);
+  const frames = [];
+  const snap = async () => {
+    const file = path.join(dir, `frame-${String(frames.length).padStart(2, '0')}.png`);
+    await page.screenshot({ path: file });
+    frames.push(file);
+  };
+  await snap();
   for (const design of ['ticket', 'premium', 'minimal', 'classic']) {
     await page.selectOption('#design', design);
     await page.click('#btnPreview');
-    await page.waitForTimeout(1100);
+    await page.waitForTimeout(900);
+    await snap();
   }
-  const video = await page.video().path();
   await ctx.close();
 
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', video,
-    '-vf', 'fps=10,scale=760:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse',
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '1', '-i', path.join(dir, 'frame-%02d.png'),
+    '-vf', 'scale=760:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse',
     '-loop', '0', path.join(OUT, 'voucher-studio.gif')]);
   await rm(dir, { recursive: true, force: true });
   console.log('✓ voucher shots + GIF written to docs/img/');

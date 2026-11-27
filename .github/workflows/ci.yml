@@ -5,37 +5,53 @@ on:
   pull_request:
   push:
     branches: [main]
-    paths:
-      - "scripts/**"
-      - "themes/**"
-      - "package.json"
-      - "eslint.config.mjs"
 
 permissions:
   contents: read
 
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   checks:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
-      - run: npm install --no-audit --no-fund
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
 
-      - name: Lint scripts
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Lint Node scripts and tests
         run: npm run lint
 
-      - name: Validate .rsc syntax
+      - name: Validate RouterOS syntax, structure and security defaults
         run: npm run check:rsc
 
-      - name: Build (minify pages)
+      - name: Scan for committed secrets
+        run: npm run check:secrets
+
+      - name: Static HTML/CSS/JS, theme, preview and docs checks
+        run: npm run test:static
+
+      - name: Verify committed dist is reproducible from source
+        run: npm run build:check
+
+      - name: Build and report size
         run: npm run build
 
-      - name: Theme page JS must parse
+      - name: Every inline page script must parse
         run: |
           node -e '
             const fs = require("node:fs");
@@ -49,5 +65,67 @@ jobs:
                 }
               }
             }
+            for (const file of ["vouchers/vouchers.html", "gallery.html"]) {
+              const s = fs.readFileSync(file, "utf8");
+              for (const m of s.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) {
+                if (m[1].trim()) { new Function(m[1]); n++; }
+              }
+            }
             console.log("parsed", n, "script blocks");
           '
+
+      - name: Browser layout, login, QR, CHAP, PAP and Voucher Studio tests
+        run: npm run test:e2e
+
+      - name: Performance report (mobile, local server)
+        run: npm run perf
+
+      - name: Production dependency audit
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Upload performance and test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: checks-evidence
+          path: |
+            perf-report.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  previews:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Regenerate theme previews and Voucher Studio shots
+        run: |
+          npm run previews
+          npm run voucher-shots
+
+      - name: Upload regenerated previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: previews
+          path: |
+            previews/
+            docs/img/
+          retention-days: 14

@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; script-src-attr 'none'; connect-src 'self'; frame-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0a08'/%3E%3Cpath d='M15 28a24 24 0 0 1 34 0M22 36a14 14 0 0 1 20 0' fill='none' stroke='%23d6ab4a' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='45' r='3' fill='%23d6ab4a'/%3E%3C/svg%3E">
 <title>قوالب الباشا نت</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -28,13 +30,39 @@ footer{margin-top:clamp(56px,8vw,120px);color:var(--muted);font-size:.875rem}
 @media (max-width:560px){.spec{grid-template-columns:1fr;justify-items:center;text-align:center}.links{justify-content:center}.spec-text p{margin-inline:auto}}
 @keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* == Developer credit v2 == */
+.dev-credit-v2{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding:13px 14px 13px 18px;border:1px solid color-mix(in srgb,var(--accent,#d6ab4a) 26%,transparent);border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#d6ab4a) 10%,transparent),transparent 55%),color-mix(in srgb,var(--surface,#fff) 78%,transparent);box-shadow:0 18px 42px -32px rgba(0,0,0,.7);overflow:hidden}
+.dev-credit-v2::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:3px;background:linear-gradient(180deg,var(--accent,#d6ab4a),var(--accent-2,var(--accent,#d6ab4a)))}
+.dev-brand{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 230px;text-decoration:none;color:inherit}
+.dev-avatar{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent,#d6ab4a),var(--accent-2,var(--accent,#d6ab4a)));color:var(--accent-ink,#111);font:900 1.3rem/1 var(--font-num,ui-monospace,monospace);letter-spacing:-.08em;box-shadow:0 8px 18px -10px color-mix(in srgb,var(--accent,#d6ab4a) 70%,transparent)}
+.dev-meta{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.dev-meta small{font-size:.68rem;font-weight:700;letter-spacing:.08em;color:var(--muted,#777)}
+.dev-meta strong{font-size:.94rem;font-weight:800;color:var(--ink,#111);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dev-meta em{font-style:normal;font-family:var(--font-num,ui-monospace,monospace);font-size:.68rem;font-weight:700;letter-spacing:.08em;color:var(--accent,#d6ab4a);direction:ltr;unicode-bidi:isolate}
+.dev-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dev-links a{width:40px;height:40px;display:grid;place-items:center;border-radius:11px;color:var(--muted,#777);border:1px solid color-mix(in srgb,var(--accent,#d6ab4a) 22%,transparent);background:color-mix(in srgb,var(--surface-2,#f5f5f5) 60%,transparent);transition:transform .2s var(--ease,ease),color .2s,border-color .2s,background-color .2s}
+.dev-links a:hover,.dev-links a:focus-visible{color:var(--ink,#111);border-color:var(--accent,#d6ab4a);background:color-mix(in srgb,var(--accent,#d6ab4a) 13%,transparent);transform:translateY(-2px)}
+.dev-links svg{width:18px;height:18px}
+.dev-links a.is-wa{color:#25d366;border-color:rgba(37,211,102,.35);background:rgba(37,211,102,.09)}
+.dev-wa{position:fixed;inset-inline-start:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:90;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#31e475,#128c4a);color:#fff;text-decoration:none;box-shadow:0 14px 30px -8px rgba(18,140,74,.7),inset 0 1px 0 rgba(255,255,255,.28);transition:transform .2s var(--ease,ease),box-shadow .2s}
+.dev-wa:hover,.dev-wa:focus-visible{transform:translateY(-3px) scale(1.04);box-shadow:0 18px 36px -8px rgba(18,140,74,.8),inset 0 1px 0 rgba(255,255,255,.28)}
+.dev-wa::before{content:"";position:absolute;inset:-5px;border-radius:inherit;border:1px solid rgba(37,211,102,.5);animation:dev-wa-pulse 2.8s ease-out infinite}
+.dev-wa svg{width:29px;height:29px;position:relative;z-index:1}
+.dev-wa-tip{position:absolute;inset-inline-start:calc(100% + 10px);top:50%;transform:translateY(-50%) translateX(-4px);white-space:nowrap;background:var(--ink,#111);color:var(--bg,#fff);font-size:.72rem;font-weight:700;padding:7px 10px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.dev-wa:hover .dev-wa-tip,.dev-wa:focus-visible .dev-wa-tip{opacity:1;transform:translateY(-50%)}
+@keyframes dev-wa-pulse{0%{transform:scale(.88);opacity:.8}70%{transform:scale(1.35);opacity:0}100%{opacity:0}}
+@media (max-width:560px){.dev-credit-v2{padding:12px}.dev-links a{width:38px;height:38px}.dev-wa{width:50px;height:50px}.dev-wa-tip{display:none}body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){.dev-wa::before{animation:none}.dev-links a,.dev-wa{transition:none}}
+@media print{.dev-credit-v2,.dev-wa{display:none!important}}
+/* == /Developer credit v2 == */
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <h1>قوالب الباشا نت</h1>
-  <p class="intro">8 قوالب لصفحات هوتسبوت مايكروتك. كل قالب يضم صفحات الدخول والحالة وما بعد الاتصال والخروج، ويعمل بلا إنترنت وبلا مكتبات خارجية، مع تشفير CHAP MD5.</p>
+  <p class="intro">13 قالباً لصفحات هوتسبوت مايكروتك. كل قالب يضم صفحات الدخول والحالة وما بعد الاتصال والخروج، ويعمل بلا إنترنت وبلا مكتبات خارجية، مع تشفير CHAP MD5.</p>
 </header>
 <main class="grid">
   <article class="spec" style="--i:0">
@@ -109,8 +137,66 @@ footer{margin-top:clamp(56px,8vw,120px);color:var(--muted);font-size:.875rem}
       <p class="cmd"><code>./scripts/switch-theme.sh nordic-studio</code></p>
     </div>
   </article>
+  <article class="spec" style="--i:8">
+    <div class="phone"><iframe src="themes/obsidian-pro/login.html" title="معاينة قالب أوبسيديان برو" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="spec-text">
+      <h2>أوبسيديان برو <span lang="en">Obsidian Pro</span></h2>
+      <p>أسود عميق وذهبي شمبانيا وإطار مزدوج، بخط نسخ فاخر وحقل كرت عريض وزر اتصال معدني بلمعة خفيفة.</p>
+      <p class="links"><a href="themes/obsidian-pro/login.html">الدخول</a><a href="themes/obsidian-pro/status.html">الحالة</a><a href="themes/obsidian-pro/alogin.html">بعد الاتصال</a><a href="themes/obsidian-pro/logout.html">الخروج</a></p>
+      <p class="cmd"><code>node scripts/switch-theme.mjs obsidian-pro</code></p>
+    </div>
+  </article>
+  <article class="spec" style="--i:9">
+    <div class="phone"><iframe src="themes/ocean-pulse/login.html" title="معاينة قالب أوشن بالس" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="spec-text">
+      <h2>أوشن بالس <span lang="en">Ocean Pulse</span></h2>
+      <p>أعماق كحلية وأمواج سماوية متحركة، بطاقة زجاجية واضحة وحقل كبسولي وزر اتصال فيروزي متوهج.</p>
+      <p class="links"><a href="themes/ocean-pulse/login.html">الدخول</a><a href="themes/ocean-pulse/status.html">الحالة</a><a href="themes/ocean-pulse/alogin.html">بعد الاتصال</a><a href="themes/ocean-pulse/logout.html">الخروج</a></p>
+      <p class="cmd"><code>node scripts/switch-theme.mjs ocean-pulse</code></p>
+    </div>
+  </article>
+  <article class="spec" style="--i:10">
+    <div class="phone"><iframe src="themes/riyadh-vision/login.html" title="معاينة قالب رؤية الرياض" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="spec-text">
+      <h2>رؤية الرياض <span lang="en">Riyadh Vision</span></h2>
+      <p>رمال دافئة وأخضر زمردي ولمسة ذهبية، بأقواس معمارية وزخرفة هندسية خفيفة وخط نسخ عربي واضح.</p>
+      <p class="links"><a href="themes/riyadh-vision/login.html">الدخول</a><a href="themes/riyadh-vision/status.html">الحالة</a><a href="themes/riyadh-vision/alogin.html">بعد الاتصال</a><a href="themes/riyadh-vision/logout.html">الخروج</a></p>
+      <p class="cmd"><code>node scripts/switch-theme.mjs riyadh-vision</code></p>
+    </div>
+  </article>
+  <article class="spec" style="--i:11">
+    <div class="phone"><iframe src="themes/apple-clean/login.html" title="معاينة قالب كليك كونكت" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="spec-text">
+      <h2>كليك كونكت <span lang="en">Apple Clean Connect</span></h2>
+      <p>أبيض هادئ ورمادي فاتح وأزرق ناعم، بمساحات مفتوحة وحقل كرت كبير وزر كبسولي واحد بلا زخرفة.</p>
+      <p class="links"><a href="themes/apple-clean/login.html">الدخول</a><a href="themes/apple-clean/status.html">الحالة</a><a href="themes/apple-clean/alogin.html">بعد الاتصال</a><a href="themes/apple-clean/logout.html">الخروج</a></p>
+      <p class="cmd"><code>node scripts/switch-theme.mjs apple-clean</code></p>
+    </div>
+  </article>
+  <article class="spec" style="--i:12">
+    <div class="phone"><iframe src="themes/holographic-future/login.html" title="معاينة قالب هولوغرافيك فيوتشر" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="spec-text">
+      <h2>هولوغرافيك فيوتشر <span lang="en">Holographic Future</span></h2>
+      <p>بنفسجي كهربائي وسماوي على شبكة ضوئية مائلة، ببطاقة هولوغرافية وحدود متدرجة وحركة محسوبة خفيفة.</p>
+      <p class="links"><a href="themes/holographic-future/login.html">الدخول</a><a href="themes/holographic-future/status.html">الحالة</a><a href="themes/holographic-future/alogin.html">بعد الاتصال</a><a href="themes/holographic-future/logout.html">الخروج</a></p>
+      <p class="cmd"><code>node scripts/switch-theme.mjs holographic-future</code></p>
+    </div>
+  </article>
 </main>
-<footer>القالب المفعّل الآن على الجذر: oled-matrix. المعاينات حيّة، ومتغيرات الراوتر مثل <span dir="ltr">$(error)</span> تظهر كما هي خارج الراوتر.</footer>
+<footer>القالب المفعّل الآن على الجذر: luxury-gold. المعاينات حيّة، ومتغيرات الراوتر مثل <span dir="ltr">$(error)</span> تظهر كما هي خارج الراوتر.</footer>
+<div class="dev-credit-v2 rise" style="--i:13" role="group" aria-label="معلومات المطور">
+  <a class="dev-brand" href="https://zeidexlink.zeidexsoft.com/zeidex" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="موقع المهندس زياد — ZeidexSoft">
+    <span class="dev-avatar" aria-hidden="true">Z</span>
+    <span class="dev-meta"><small>تم التطوير بواسطة</small><strong>المهندس زياد</strong><em>ZEIDEXSOFT</em></span>
+  </a>
+  <nav class="dev-links" aria-label="روابط المطور">
+    <a href="https://zeidexlink.zeidexsoft.com/zeidex" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="موقع المطور" title="موقع المطور"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></a>
+    <a href="https://github.com/zeiad6" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.9 10.9c.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.2-1.6-1.2-1.6-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 1.7 2.6 1.2 3.2.9.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg></a>
+    <a class="is-wa" href="https://wa.me/message/RKVSFWSR5GI2A1" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="واتساب المطور" title="واتساب المطور"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.6.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6-.1-.2-.7-1.7-.9-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.8-.7 2.1-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg></a>
+    <a href="https://t.me/Zeidexlink_bot" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="تيليجرام" title="تيليجرام"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.6 20c-.2 1.1-.9 1.4-1.8.9l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-4.9 9-8.1c.4-.3-.1-.5-.6-.2L6.1 13.3 1.3 11.8c-1-.3-1-1 .2-1.5L20.6 3c.9-.3 1.6.2 1.3 1.3z"/></svg></a>
+  </nav>
 </div>
+</div>
+<a class="dev-wa" href="https://wa.me/message/RKVSFWSR5GI2A1" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="تواصل مع المطور على واتساب" title="تواصل مع المطور على واتساب"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.6.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6-.1-.2-.7-1.7-.9-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.8-.7 2.1-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg><span class="dev-wa-tip">تواصل مع المطور</span></a>
 </body>
 </html>

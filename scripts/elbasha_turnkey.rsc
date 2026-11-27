@@ -80,6 +80,7 @@
 # تنزيل صفحات القالب من GitHub (true/false)
 :global ebDownloadTheme true
 # القالب: luxury-gold | oled-matrix | cyberpunk | swiss-minimal | aurora-glass | neo-brutalist | spatial-glass | nordic-studio
+#        | obsidian-pro | ocean-pulse | riyadh-vision | apple-clean | holographic-future
 :global ebTheme "luxury-gold"
 :global ebRepo "https://raw.githubusercontent.com/zeiad6/login-wifi-page"
 # ثبّت وسم إصدار أو commit بدل main حتى لا يتغير ما يعرضه الراوتر دون علمك
@@ -93,8 +94,9 @@
 :global ebPackages {{"eb-1M";"1M/1M"};{"eb-2M";"1M/2M"};{"eb-4M";"2M/4M"}}
 # السماح بـ PAP كخيار احتياطي. القالب يستعمل CHAP تلقائياً متى أرسل الراوتر chap-id،
 # ويرجع إلى PAP فقط إن غاب. تحذير: PAP يرسل رقم الكرت نصاً مكشوفاً على بوابة HTTP.
-# اتركه true لتجنب فشل الدخول على أجهزة/متصفحات لا تكمل CHAP؛ اجعله false لأقصى تشفير.
-:global ebAllowPap true
+# الافتراضي false (الأكثر أماناً). اجعله true فقط إن كان لديك أجهزة قديمة لا تكمل CHAP،
+# واعلم أن أي شخص على الشبكة يستطيع التقاط رقم الكرت عندئذ.
+:global ebAllowPap false
 
 # ---- حدود حماية صفحة الدخول (Anti-Brute Force) ----
 # الهواتف الحديثة تفتح عشرات الاتصالات فور الاتصال (خلفيات، خطوط، تحديثات). حدود واسعة
@@ -117,6 +119,29 @@
 # عنوان (أو شبكة) يُسمح له بالوصول لـ Winbox/SSH من جهة WAN للصيانة عن بُعد. اتركه ""
 # لإغلاق كل إدارة من الإنترنت (الإدارة من الشبكة الداخلية فقط). مثال: "41.x.x.x"
 :global ebAdminAllow ""
+# عنوان جهاز الإدارة داخل الشبكة. استخدم عنواناً واحداً (مثال: "10.10.0.20")،
+# ولا تستخدم نطاق المشتركين كاملاً إلا إذا كنت تريد السماح لكل مشترك بالإدارة.
+# بدونه تُغلق إدارة الراوتر (Winbox/SSH/WebFig/API) أمام كل مشتركي الهوتسبوت.
+:global ebAdminLan ""
+# تعطيل خدمات الإدارة غير المشفرة (telnet/ftp/www/API العادي) تلقائياً.
+# Winbox وSSH وWebFig-SSL تبقى متاحة من الشبكة الداخلية.
+:global ebDisableInsecureServices true
+# تعطيل الخدمات غير المستخدمة (Cloud DDNS، خادم اختبار السرعة، UPnP، SOCKS، SNMP،
+# Proxy). الهوتسبوت لا يحتاجها، وكل خدمة مفتوحة هي سطح هجوم إضافي.
+:global ebDisableUnusedServices true
+# السماح بـ MAC Winbox من داخل الجسر. اتركه false: MAC Winbox لا يمر عبر جدار IP،
+# فأي مشترك على نفس الجسر يستطيع محاولة الدخول. فعّله مؤقتاً فقط عند الطوارئ.
+:global ebAllowMacWinbox false
+# السماح باكتشاف الجيران (MNDP/CDP/LLDP) على شبكة المشتركين. اتركه false لمنع
+# كشف موديل الراوتر وإصداره وأسماء الواجهات للمشتركين.
+:global ebAllowNeighborDiscovery false
+# تعطيل IPv6 بالكامل. الهوتسبوت هنا IPv4 فقط، وترك IPv6 بلا جدار ناري قد يفتح
+# منفذاً جانبياً لإدارة الراوتر. اجعلها false فقط إن كنت أعددت جدار IPv6 بنفسك.
+:global ebDisableIpv6 true
+# إعادة التشغيل الأسبوعية. اجعلها false إن كان الخط مستقراً وتريد تجنب أي انقطاع.
+:global ebWeeklyReboot true
+# جلب النسخة المصغّرة من dist/ بدل themes/ (أصغر وأسرع). ولّدها أولاً بـ npm run build.
+:global ebUseMinified false
 
 # ---- سرعة الخط الكلية (لنظام الأولويات) ----
 # ضع نحو 90% من السرعة الحقيقية للخط، وإلا لن تعمل الأولويات لأن الطابور لن يمتلئ أبداً
@@ -154,6 +179,108 @@
     :error "ElBasha: this script needs RouterOS v7"
 }
 :put "ElBasha: starting setup"
+# لا يمكن للسكربت قراءة كلمة سر admin للتحقق منها، لكنه يذكّر بها في كل تشغيل.
+# حساب admin بكلمة سر فارغة أو "admin" هو أخطر ثغرة على أي راوتر متصل بالإنترنت.
+:if ([:len [/user find where name="admin" and !disabled]] > 0) do={
+    :put "ElBasha: SECURITY CHECK: make sure the admin account has a strong unique password (12+ chars)."
+    :put "ElBasha: change it now with: /user set admin password=\"<strong-password>\""
+    :log warning "ElBasha: verify the admin account has a strong unique password"
+}
+
+# ==============================================================================
+#  فحص مدخلات التنزيل: منع أي مسار أو رابط غير متوقع قبل /tool fetch
+# ==============================================================================
+:local ebThemeOk false
+:foreach t in={"luxury-gold";"oled-matrix";"cyberpunk";"swiss-minimal";"aurora-glass";"neo-brutalist";"spatial-glass";"nordic-studio";"obsidian-pro";"ocean-pulse";"riyadh-vision";"apple-clean";"holographic-future"} do={
+    :if ($t = $ebTheme) do={ :set ebThemeOk true }
+}
+:if (!$ebThemeOk) do={ :error ("ElBasha: unknown theme '" . $ebTheme . "'") }
+:if ([:pick $ebRepo 0 8] != "https://") do={ :error "ElBasha: ebRepo must start with https://" }
+:if ([:typeof [:find $ebRef ".."]] = "num" or [:typeof [:find $ebRef "/"]] = "num" or [:typeof [:find $ebRef " "]] = "num") do={
+    :error "ElBasha: ebRef must be a simple branch, tag or commit (no slash, space or ..)"
+}
+:if ([:typeof [:find $ebHtmlDir ".."]] = "num") do={ :error "ElBasha: ebHtmlDir must not contain .." }
+:if ($ebAllowPap) do={
+    :log warning "ElBasha: PAP fallback is ENABLED; voucher codes may travel in clear text"
+}
+
+# فحص القيم الأساسية قبل لمس الإعدادات: خطأ واضح أفضل من تعديل جزئي.
+:if ([:len $ebWan] = 0 or [:len $ebBridge] = 0) do={ :error "ElBasha: ebWan and ebBridge must not be empty" }
+:if ([:typeof [:toip $ebGw]] != "ip") do={ :error ("ElBasha: ebGw is not a valid IPv4 address: " . $ebGw) }
+:if ([:typeof [:toip $ebNet]] != "ip") do={ :error ("ElBasha: ebNet is not a valid IPv4 network address: " . $ebNet) }
+:if ([:typeof [:tonum $ebPrefix]] != "num") do={ :error ("ElBasha: ebPrefix is not a number: " . $ebPrefix) }
+:local ebPfx [:tonum $ebPrefix]
+:if ($ebPfx < 8 or $ebPfx > 30) do={ :error "ElBasha: ebPrefix must be between 8 and 30" }
+:set ebPrefix $ebPfx
+:if ([:len $ebDnsName] = 0 or [:typeof [:find $ebDnsName " "]] = "num" or [:typeof [:find $ebDnsName "/"]] = "num" or [:typeof [:find $ebDnsName "\""]] = "num" or [:typeof [:find $ebDnsName ";"]] = "num") do={
+    :error "ElBasha: ebDnsName must be a simple host name (no spaces, slashes, quotes or semicolons)"
+}
+:if ([:typeof [:find $ebRepo " "]] = "num" or [:typeof [:find $ebRepo "\""]] = "num") do={
+    :error "ElBasha: ebRepo must not contain spaces or quotes"
+}
+:if ([:typeof [:find $ebRef "\\"]] = "num" or [:typeof [:find $ebRef "\""]] = "num") do={ :error "ElBasha: ebRef must not contain backslashes or quotes" }
+:if ([:typeof [:find $ebHtmlDir " "]] = "num" or [:typeof [:find $ebHtmlDir "\""]] = "num") do={ :error "ElBasha: ebHtmlDir must not contain spaces or quotes" }
+:if ([:len $ebName] = 0 or [:typeof [:find $ebName "\""]] = "num" or [:typeof [:find $ebName ";"]] = "num") do={ :error "ElBasha: ebName is not a safe name" }
+:if ([:len $ebTimeZone] = 0 or [:typeof [:find $ebTimeZone " "]] = "num") do={ :error "ElBasha: ebTimeZone must not be empty or contain spaces" }
+:if ($ebApiUser = "admin") do={ :error "ElBasha: ebApiUser must not be the built-in admin account" }
+:if ([:len $ebApiUser] > 0 and ([:typeof [:find $ebApiUser " "]] = "num" or [:typeof [:find $ebApiUser "\""]] = "num" or [:typeof [:find $ebApiUser ";"]] = "num")) do={
+    :error "ElBasha: ebApiUser contains unsafe characters"
+}
+:if ([:len $ebApiPass] > 0 and [:len $ebApiUser] = 0) do={
+    :error "ElBasha: ebApiUser must not be empty when ebApiPass is set"
+}
+:if ([:len $ebApiPass] > 0 and ([:typeof [:find $ebApiPass "\""]] = "num" or [:typeof [:find $ebApiPass ";"]] = "num")) do={
+    :error "ElBasha: ebApiPass must not contain quotes or semicolons"
+}
+# Non-destructive guard: never overwrite an existing user that this project did
+# not create (its comment lacks the ElBasha marker). API setup is skipped instead.
+:local ebApiOwned true
+:if ([:len $ebApiUser] > 0) do={
+    :local ebApiExisting [/user find where name=$ebApiUser]
+    :if ([:len $ebApiExisting] > 0) do={
+        :local ebApiComment [/user get $ebApiExisting comment]
+        :if ([:typeof [:find $ebApiComment "ElBasha:"]] != "num") do={
+            :set ebApiOwned false
+            :put ("ElBasha: user " . $ebApiUser . " already exists outside this project; API setup skipped")
+        }
+    }
+}
+# عناوين الإدارة وAPI: IPv4 عادي أو CIDR صالح فقط.
+:foreach v in={$ebAdminAllow;$ebAdminLan;$ebApiAllow} do={
+    :if ([:len $v] > 0) do={
+        :local slash [:find $v "/"]
+        :if ([:typeof $slash] = "num") do={
+            :local addr [:pick $v 0 $slash]
+            :local pfx [:pick $v ($slash + 1) [:len $v]]
+            :if ([:typeof [:toip $addr]] != "ip" or [:typeof [:tonum $pfx]] != "num") do={
+                :error ("ElBasha: invalid IPv4 prefix: " . $v)
+            }
+            :local pn [:tonum $pfx]
+            :if ($pn < 0 or $pn > 32) do={ :error ("ElBasha: invalid IPv4 prefix length: " . $v) }
+        } else={
+            :if ([:typeof [:toip $v]] != "ip") do={ :error ("ElBasha: invalid IPv4 address: " . $v) }
+        }
+    }
+}
+# نطاق DHCP: طرفان IPv4 صالحان.
+:local poolDash [:find $ebPoolRange "-"]
+:if ([:typeof $poolDash] != "num") do={ :error "ElBasha: ebPoolRange must be START-END" }
+:local poolA [:pick $ebPoolRange 0 $poolDash]
+:local poolB [:pick $ebPoolRange ($poolDash + 1) [:len $ebPoolRange]]
+:if ([:typeof [:toip $poolA]] != "ip" or [:typeof [:toip $poolB]] != "ip") do={
+    :error "ElBasha: ebPoolRange must contain two valid IPv4 addresses"
+}
+# عناوين الإدارة المسموحة للخدمات (LAN + WAN الاختياري).
+:local ebAdminFrom ""
+:if ([:len $ebAdminLan] > 0) do={ :set ebAdminFrom $ebAdminLan }
+:if ([:len $ebAdminAllow] > 0) do={
+    :if ([:len $ebAdminFrom] > 0) do={ :set ebAdminFrom ($ebAdminFrom . "," . $ebAdminAllow) } else={ :set ebAdminFrom $ebAdminAllow }
+}
+:if ($ebDisableIpv6) do={
+    :do { /ipv6 settings set disable-ipv6=yes } on-error={}
+} else={
+    :log warning "ElBasha: IPv6 is enabled; add IPv6 firewall rules yourself, the IPv4 rules do not protect IPv6"
+}
 
 
 # ==============================================================================
@@ -203,6 +330,27 @@
 # أجهزة الأكسس بوينت الخارجية: فعّل فيها Client/AP Isolation يدوياً.
 :do { /interface wireless set [find] default-forwarding=no } on-error={}
 :do { /interface wifi datapath set [find] client-isolation=yes } on-error={}
+
+# ---- قائمة واجهات LAN + تقليل سطح الإدارة على L2 ----
+# MAC Telnet/MAC Winbox لا يمران عبر جدار IP، لذا لا يكفي جدار الشبكة لحمايتهما.
+# MAC Telnet (غير مشفر) يُعطّل تماماً. MAC Winbox يُعطّل افتراضياً لأن أي مشترك على
+# الجسر يستطيع محاولة الدخول؛ فعّل ebAllowMacWinbox مؤقتاً فقط عند الطوارئ.
+/interface list
+:if ([:len [find where name="eb-lan"]] = 0) do={ add name=eb-lan comment="ElBasha: LAN interfaces" }
+/interface list member
+:if ([:len [find where list=eb-lan and interface=$ebBridge]] = 0) do={ add list=eb-lan interface=$ebBridge comment="ElBasha: hotspot bridge" }
+:do { /tool mac-server set allowed-interface-list=none } on-error={}
+:if ($ebAllowMacWinbox) do={
+    :do { /tool mac-server mac-winbox set allowed-interface-list=eb-lan } on-error={}
+} else={
+    :do { /tool mac-server mac-winbox set allowed-interface-list=none } on-error={}
+}
+:do { /tool mac-server ping set enabled=no } on-error={}
+:if ($ebAllowNeighborDiscovery) do={
+    :do { /ip neighbor discovery-settings set discover-interface-list=eb-lan } on-error={}
+} else={
+    :do { /ip neighbor discovery-settings set discover-interface-list=none } on-error={}
+}
 
 # ---- عنوان الراوتر ----
 /ip address
@@ -294,7 +442,7 @@ set [find where name=$ebHsProfile] hotspot-address=$ebGw dns-name=$ebDnsName \
 :if ([:len [find where interface=$ebBridge]] = 0) do={
     add name=$ebHsName interface=$ebBridge profile=$ebHsProfile disabled=no
 } else={
-    set [find where interface=$ebBridge] profile=$ebHsProfile
+    set [find where interface=$ebBridge] profile=$ebHsProfile disabled=no
 }
 
 
@@ -322,7 +470,8 @@ set [find where name=$ebHsProfile] hotspot-address=$ebGw dns-name=$ebDnsName \
 # ==============================================================================
 
 # حذف استثناءات CDN القديمة (الصفحات لا تحتاجها) واستثناءات هذا السكربت السابقة
-/ip hotspot walled-garden remove [find where comment~"^Allow (Tailwind|Google)" or comment~"^ElBasha:"]
+/ip hotspot walled-garden remove [find where comment~"^Allow (Tailwind|Google)"]
+/ip hotspot walled-garden remove [find where comment~"^ElBasha:"]
 /ip hotspot walled-garden ip remove [find where comment~"^ElBasha:"]
 
 # walled-garden: لصفحات الويب (HTTP). walled-garden ip: لتطبيق الهاتف (HTTPS وAPI)
@@ -346,7 +495,7 @@ set [find where name=$ebHsProfile] hotspot-address=$ebGw dns-name=$ebDnsName \
 #   v7.19 فما فوق: /certificate settings set builtin-trust-anchors=trusted
 # ebUseMinified=true يجلب النسخة المصغّرة من dist/ (أصغر وأسرع). ولّدها أولاً بـ:
 #   npm install && npm run build   ثم ادفع مجلد dist/ إلى المستودع.
-:global ebUseMinified false
+# المتغير معرّف في البلوك 0 حتى لا يُصفَّر هنا.
 :local srcBase ($ebRepo . "/" . $ebRef)
 :if ($ebUseMinified) do={ :set srcBase ($srcBase . "/dist") }
 :if ($ebDownloadTheme) do={
@@ -404,10 +553,12 @@ set [find where name=$ebHsProfile] hotspot-address=$ebGw dns-name=$ebDnsName \
 # ==============================================================================
 
 # قواعد هذا السكربت (وقواعد الإصدار القديم Zeidex) تُحذف ثم تُضاف من جديد، فلا تتكرر
-/ip firewall filter remove [find where comment~"^ElBasha:" or comment~"^Zeidex:"]
+/ip firewall filter remove [find where comment~"^ElBasha:"]
+/ip firewall filter remove [find where comment~"^Zeidex:"]
 /ip firewall nat remove [find where comment~"^ElBasha:"]
 /ip firewall mangle remove [find where comment~"^ElBasha:"]
-/ip firewall address-list remove [find where (list="eb-chat" or list="eb-doh") and comment~"^ElBasha:"]
+/ip firewall address-list remove [find where list="eb-chat" and comment~"^ElBasha:"]
+/ip firewall address-list remove [find where list="eb-doh" and comment~"^ElBasha:"]
 
 # ---- قوائم العناوين ----
 # Telegram: نطاقاته الرسمية (core.telegram.org/resources/cidr.txt)
@@ -433,7 +584,7 @@ add chain=input protocol=tcp dst-port=64872-64875 connection-state=new \
     comment=("ElBasha: more than " . $ebMaxOpenConn . " open connections from one IP -> ban 15m")
 add chain=input protocol=tcp dst-port=64872-64875 connection-state=new \
     action=jump jump-target=eb-rate comment="ElBasha: check new connection rate"
-add chain=eb-rate dst-limit=($ebNewPerMin . "," . $ebNewBurst . ",src-address/1m") action=return \
+add chain=eb-rate dst-limit=($ebNewPerMin . "/1m," . $ebNewBurst . ",src-address") action=return \
     comment=("ElBasha: allow up to " . $ebNewPerMin . " new connections/min per IP (burst " . $ebNewBurst . ")")
 add chain=eb-rate action=add-src-to-address-list address-list=eb-blacklist \
     address-list-timeout=15m comment="ElBasha: over the rate -> ban 15m"
@@ -441,30 +592,53 @@ add chain=eb-rate action=drop comment="ElBasha: drop the excess connection"
 
 # ---- حماية الراوتر نفسه من الإنترنت (البلوك 8) ----
 # يُسقط الحزم التالفة، ويمنع الوصول من WAN إلى بوابة الدخول وإلى إدارة الراوتر
-# (Winbox/SSH/Telnet/FTP/API/الويب). القواعد مقيّدة بـ in-interface=WAN فقط،
-# فإدارة الراوتر من الشبكة الداخلية تبقى تعمل ولا يُحبس المشرف.
+# (Winbox/SSH/Telnet/FTP/API/API-SSL/الويب). القواعد مقيّدة بـ in-interface=WAN فقط،
+# فإدارة الراوتر من الشبكة الداخلية تبقى ممكنة من عنوان الإدارة المحدد.
+add chain=input connection-state=established,related action=accept comment="ElBasha: accept established input"
 add chain=input connection-state=invalid action=drop comment="ElBasha: drop invalid"
 add chain=input in-interface=$ebWan protocol=icmp limit=10/1s,5:packet \
     action=accept comment="ElBasha: limited ICMP from WAN"
+# ردود DHCP/NTP تصل كاتصالات جديدة، فلا يقطعها القطع العام أدناه
+add chain=input in-interface=$ebWan protocol=udp dst-port=68 action=accept comment="ElBasha: DHCP client replies"
+add chain=input in-interface=$ebWan protocol=udp src-port=123 action=accept comment="ElBasha: NTP replies"
 # السماح بالإدارة عن بُعد من عنوان واحد فقط إن حُدّد
 :if ([:len $ebAdminAllow] > 0) do={
     add chain=input in-interface=$ebWan src-address=$ebAdminAllow protocol=tcp dst-port=8291,22 \
         action=accept comment="ElBasha: remote admin from trusted address"
 }
+# ---- API-SSL لسيرفر محفظة شلن فقط ----
+# يجب أن تسبق قاعدة القطع العام من WAN، وإلا صارت غير قابلة للوصول.
+# الخدمة نفسها مقيّدة أيضاً بـ available-from=$ebApiAllow.
+:if ([:len $ebApiAllow] > 0) do={
+    add chain=input src-address=$ebApiAllow protocol=tcp dst-port=8729 action=accept comment="ElBasha: Shilling API-SSL"
+}
+
 # بوابة الدخول وخدمات الإدارة ممنوعة من الإنترنت
 add chain=input in-interface=$ebWan protocol=tcp dst-port=64872-64875 action=drop comment="ElBasha: no hotspot portal from WAN"
-add chain=input in-interface=$ebWan protocol=tcp dst-port=8291,22,23,21,8728,80,443 action=drop comment="ElBasha: no management from WAN"
+add chain=input in-interface=$ebWan protocol=tcp dst-port=8291,22,23,21,8728,8729,80,443 action=drop comment="ElBasha: no management from WAN"
 
 # ---- DNS الراوتر لا يُفتح للإنترنت (حتى لا يُستغل في هجمات DNS Amplification) ----
 add chain=input in-interface=$ebWan protocol=udp dst-port=53 action=drop comment="ElBasha: no public DNS (udp)"
 add chain=input in-interface=$ebWan protocol=tcp dst-port=53 action=drop comment="ElBasha: no public DNS (tcp)"
 
-# ---- API-SSL لسيرفر محفظة شلن فقط ----
-:if ([:len $ebApiAllow] > 0) do={
-    add chain=input src-address=$ebApiAllow protocol=tcp dst-port=8729 action=accept comment="ElBasha: Shilling API-SSL"
+# ---- إدارة الراوتر من شبكة المشتركين ----
+# مشتركو الهوتسبوت ليسوا "شبكة داخلية موثوقة": هم ضيوف. نسمح بالإدارة فقط من
+# عنوان الإدارة المحدد (ebAdminLan)، ونمنع Winbox/SSH/WebFig/API من بقية عناوين
+# الهوتسبوت. منفذ البوابة 64872-64875 وDNS وDHCP تبقى مسموحة.
+:if ([:len $ebAdminLan] > 0) do={
+    add chain=input in-interface=$ebBridge src-address=$ebAdminLan protocol=tcp \
+        dst-port=8291,22,23,21,8728,8729,80,443 action=accept comment="ElBasha: LAN admin from trusted address"
 }
+add chain=input in-interface=$ebBridge src-address=($ebNet . "/" . $ebPrefix) protocol=tcp \
+    dst-port=8291,22,23,21,8728,8729,80,443 action=drop comment="ElBasha: no management from hotspot clients"
+
+# ---- قطع عام لكل ما تبقى من الإنترنت ----
+# حتى لو أضفت خدمة جديدة لاحقاً، لن تصبح مكشوفة من WAN بالخطأ. الاستثناءات أعلاه
+# (established/related, ICMP, DHCP, NTP, admin, API-SSL) تتقدم عليه.
+add chain=input in-interface=$ebWan action=drop comment="ElBasha: default drop WAN input"
 
 # ---- عزل المشتركين على مستوى IP ----
+add chain=forward connection-state=invalid action=drop comment="ElBasha: drop invalid forward"
 # يكمّل horizon في الجسر: يمنع أي حركة بين مشتركَين تمر عبر الراوتر.
 # الأجهزة الموثوقة (eb-trusted) مستثناة حتى يبقى الوصول إليها ممكناً.
 add chain=forward src-address=($ebNet . "/" . $ebPrefix) dst-address=($ebNet . "/" . $ebPrefix) \
@@ -493,14 +667,27 @@ add chain=forward connection-state=established,related dst-address-list=eb-trust
     action=fasttrack-connection hw-offload=yes comment="ElBasha: fasttrack trusted (to)"
 add chain=forward connection-state=established,related action=accept comment="ElBasha: accept established"
 
-:foreach r in=[find where action=fasttrack-connection and !(comment~"^ElBasha")] do={
-    set $r disabled=yes comment=("ElBasha-disabled (breaks hotspot queues): " . [get $r comment])
+:foreach r in=[find where action=fasttrack-connection] do={
+    :local c [get $r comment]
+    :if ([:typeof [:find $c "ElBasha"]] != "num") do={
+        set $r disabled=yes comment=("ElBasha-disabled (breaks hotspot queues): " . $c)
+    }
 }
 
-# قواعد السكربت تنتقل إلى أعلى القائمة (بعد قواعد الهوتسبوت الديناميكية) لتسبق أي drop عام
-:local anchor [find where !dynamic and !(comment~"^ElBasha:")]
+# قواعد السكربت تنتقل إلى أعلى القائمة (بعد قواعد الهوتسبوت الديناميكية) لتسبق أي drop عام.
+# نبحث عن أول قاعدة ثابتة ليست من قواعدنا، ثم ننقل كل قاعدة على حدة بالترتيب الأمامي
+# حتى لا ينعكس ترتيب القواعد داخل السلسلة (ترتيب القواعد هو ما يحدد أي accept/drop يفوز).
+:local anchor ""
+:foreach r in=[find] do={
+    :if (![get $r dynamic] and [:len $anchor] = 0) do={
+        :local c [get $r comment]
+        :if ([:typeof [:find $c "ElBasha:"]] != "num") do={ :set anchor $r }
+    }
+}
 :if ([:len $anchor] > 0) do={
-    move [find where comment~"^ElBasha:"] destination=($anchor->0)
+    :foreach id in=[find where comment~"^ElBasha:"] do={
+        move $id destination=$anchor
+    }
 }
 
 # ---- NAT ----
@@ -606,6 +793,10 @@ add chain=prerouting in-interface=$lan connection-mark=eb-prio protocol=udp \
 /queue type
 :if ([:len [find where name="eb-pcq-down"]] = 0) do={ add name=eb-pcq-down kind=pcq pcq-classifier=dst-address pcq-rate=0 }
 :if ([:len [find where name="eb-pcq-up"]] = 0) do={ add name=eb-pcq-up kind=pcq pcq-classifier=src-address pcq-rate=0 }
+# kind is fixed when the queue type is created; setting it again can fail on some
+# RouterOS builds, so only refresh the PCQ tuning knobs and keep the run alive.
+:do { set [find where name="eb-pcq-down"] pcq-classifier=dst-address pcq-rate=0 } on-error={ :put "ElBasha: could not update eb-pcq-down (check its kind)" }
+:do { set [find where name="eb-pcq-up"] pcq-classifier=src-address pcq-rate=0 } on-error={ :put "ElBasha: could not update eb-pcq-up (check its kind)" }
 
 # التحميل على منفذ الجسر، والرفع على global (قبل NAT، ليبقى عنوان كل مشترك ظاهراً لـ PCQ)
 /queue tree
@@ -627,7 +818,7 @@ add name=EB-UP parent=global max-limit=$ebLineUp comment="ElBasha: total upload"
 
 # المجموعة eb-api: api + read + write فقط. لا Winbox ولا SSH ولا reboot ولا تعديل المستخدمين،
 # ومقيدة بعنوان سيرفر الدفع. الاتصال عبر API-SSL (8729) المشفر؛ API العادي (8728) يرسل كلمة السر مكشوفة.
-:if ([:len $ebApiPass] >= 12 && [:len $ebApiAllow] > 0) do={
+:if ($ebApiOwned && [:len $ebApiPass] >= 12 && [:len $ebApiAllow] > 0) do={
     /user group
     :if ([:len [find where name="eb-api"]] = 0) do={ add name=eb-api policy=api,read,write }
     set [find where name="eb-api"] policy=api,read,write comment="ElBasha: Shilling server"
@@ -649,14 +840,54 @@ add name=EB-UP parent=global max-limit=$ebLineUp comment="ElBasha: total upload"
     :for i from=1 to=30 do={
         :if (!$ok) do={
             :do {
-                /ip service set api-ssl certificate=eb-api-ssl address=$ebApiAllow disabled=no
+                /ip service set api-ssl certificate=eb-api-ssl available-from=$ebApiAllow disabled=no
                 :set ok true
             } on-error={ :delay 2s }
         }
     }
     :if (!$ok) do={ :put "ElBasha: api-ssl certificate not ready, re-run the script in a minute" }
 } else={
-    :put "ElBasha: Shilling API user skipped (set ebApiPass >= 12 chars and ebApiAllow)"
+    # If the API was enabled by a previous run, removing the password must also
+    # close the service instead of leaving an old credential reachable.
+    :do { /ip service set api-ssl disabled=yes } on-error={}
+    :put "ElBasha: Shilling API user skipped (set ebApiPass >= 12 chars and ebApiAllow); api-ssl disabled"
+}
+
+# ---- تقليل سطح الهجوم: تعطيل خدمات الإدارة غير المشفرة ----
+# API العادي (8728) يرسل كلمة السر نصاً. WebFig العادي (80) كذلك. telnet/ftp قديمان.
+# تبقى Winbox (8291) وSSH (22) وWebFig-SSL (443) متاحة من الشبكة الداخلية.
+:if ($ebDisableInsecureServices) do={
+    :do { /ip service set telnet disabled=yes } on-error={}
+    :do { /ip service set ftp disabled=yes } on-error={}
+    :do { /ip service set www disabled=yes } on-error={}
+    :do { /ip service set api disabled=yes } on-error={}
+    :do { /ip ssh set strong-crypto=yes } on-error={}
+    :do { /user settings set minimum-password-length=12 } on-error={}
+    :put "ElBasha: insecure management services disabled (telnet/ftp/www/api)"
+}
+# إن حُدد عنوان إدارة، نقيد خدمات الإدارة نفسها به أيضاً (دفاع في العمق).
+:if ([:len $ebAdminFrom] > 0) do={
+    :do { /ip service set winbox available-from=$ebAdminFrom } on-error={}
+    :do { /ip service set ssh available-from=$ebAdminFrom } on-error={}
+    :do { /ip service set www-ssl available-from=$ebAdminFrom } on-error={}
+}
+:if ([:len $ebApiAllow] = 0) do={
+    :do { /ip service set api-ssl disabled=yes } on-error={}
+}
+
+# ---- تعطيل الخدمات غير المستخدمة ----
+# كل خدمة إضافية هي منفذ إضافي. الهوتسبوت لا يحتاج Cloud DDNS أو خادم اختبار
+# السرعة أو UPnP أو SOCKS أو SNMP أو Proxy. أوقفها افتراضياً، وأعد تفعيل ما تحتاجه
+# يدوياً بعد قراءة SECURITY.md.
+:if ($ebDisableUnusedServices) do={
+    :do { /ip cloud set ddns-enabled=no update-time=no } on-error={}
+    :do { /ip cloud set back-to-home-vpn=revoked-and-disabled } on-error={}
+    :do { /tool bandwidth-server set enabled=no } on-error={}
+    :do { /ip upnp set enabled=no } on-error={}
+    :do { /ip socks set enabled=no } on-error={}
+    :do { /snmp set enabled=no } on-error={}
+    :do { /ip proxy set enabled=no } on-error={}
+    :put "ElBasha: unused services disabled (cloud/btest/upnp/socks/snmp/proxy)"
 }
 
 
@@ -722,14 +953,18 @@ set [find where name="eb-cleanup"] policy=read,write,test source="# Gentle daily
 # ==============================================================================
 
 /system scheduler
-remove [find where name~"^eb-"]
+:foreach s in={"eb-backup";"eb-cleanup";"eb-weekly-reboot"} do={
+    remove [find where name=$s]
+}
 add name=eb-backup start-time=$ebBackupTime interval=1d policy=read,write,test,sensitive \
     on-event="/system script run eb-backup" comment="ElBasha: daily voucher backup"
 add name=eb-cleanup start-time=$ebCleanupTime interval=1d policy=read,write,test \
     on-event="/system script run eb-cleanup" comment="ElBasha: daily used-up voucher cleanup"
 # إعادة تشغيل أسبوعية الساعة 4 فجراً. اليوم = يوم تشغيل هذا السكربت؛ لتغييره عدّل start-date
-add name=eb-weekly-reboot start-time=$ebRebootTime interval=1w policy=read,write,reboot \
-    on-event="/system reboot" comment="ElBasha: weekly reboot"
+:if ($ebWeeklyReboot) do={
+    add name=eb-weekly-reboot start-time=$ebRebootTime interval=1w policy=read,write,reboot \
+        on-event="/system reboot" comment="ElBasha: weekly reboot"
+}
 
 # Watchdog:
 #   watchdog-timer=yes : يعيد التشغيل تلقائياً إن تجمّد نظام التشغيل.

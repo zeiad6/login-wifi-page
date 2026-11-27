@@ -1,21 +1,87 @@
-MIT License
+El Basha Net License 1.0
+Copyright (c) 2026 ZeidexSoft — Eng. Zeiad ("Author"). All rights reserved.
 
-Copyright (c) 2026 Zeidex Network Technologies
+This license allows personal and commercial use of El Basha Net while keeping
+the Author's copyright, attribution, and developer links intact. It does not
+allow selling the template/theme pack itself as a standalone product.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. GRANT OF RIGHTS
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+   Subject to the conditions in Section 2, the Author grants you a worldwide,
+   royalty-free, non-exclusive license to:
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+   (a) use, run, and deploy the Software for personal and commercial purposes,
+       including on a commercial hotspot network or as part of a paid service;
+
+   (b) copy, modify, and create derivative works of the Software;
+
+   (c) distribute the Software and derivative works as part of your own
+       website, network, product, or service, provided the recipients receive
+       a copy of this License.
+
+   All rights not expressly granted are reserved by the Author.
+
+2. CONDITIONS
+
+   (a) Attribution. You must keep this copyright notice, this License, and the
+       visible developer credit in the user-facing pages, including the name
+       "ZeidexSoft" / "المهندس زياد" and the links to the developer's website,
+       GitHub, and WhatsApp. You may not remove, hide, or obscure them.
+
+   (b) No standalone resale. You may not sell, sublicense, or redistribute the
+       Software, or a derivative work, as a standalone template pack, theme
+       pack, boilerplate, or source-code product, whether paid or free, without
+       the Author's prior written permission. This restriction does not prevent
+       you from using the Software commercially as part of your own network or
+       service.
+
+   (c) Modifications. You may modify the Software, but modified files must be
+       clearly marked, and you must not remove the attribution required by
+       Section 2(a).
+
+   (d) No trademark license. You may not use the Author's names, logos, or
+       trademarks except to preserve the attribution required by this License.
+
+   (e) Third-party components. Fonts are licensed under the SIL Open Font
+       License 1.1 (see fonts/OFL.txt), and the bundled QR library is licensed
+       under the MIT License (see vouchers/qrcode.min.js). Those components
+       remain under their own licenses.
+
+3. CONTRIBUTIONS
+
+   Unless you explicitly state otherwise, any contribution you intentionally
+   submit for inclusion in the Software is licensed under this License, without
+   additional terms or conditions.
+
+4. NO WARRANTY
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT. THE AUTHOR
+   DOES NOT WARRANT THAT THE SOFTWARE WILL BE UNINTERRUPTED, SECURE, OR ERROR-
+   FREE, OR THAT IT WILL MEET YOUR REQUIREMENTS.
+
+5. LIMITATION OF LIABILITY
+
+   TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE AUTHOR SHALL NOT BE
+   LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE
+   DAMAGES, OR ANY LOSS OF PROFITS, DATA, USE, OR GOODWILL, ARISING OUT OF OR
+   IN CONNECTION WITH THE SOFTWARE OR THIS LICENSE, EVEN IF ADVISED OF THE
+   POSSIBILITY OF SUCH DAMAGES. THE AUTHOR'S TOTAL LIABILITY UNDER THIS LICENSE
+   SHALL NOT EXCEED THE AMOUNT YOU PAID FOR THE SOFTWARE, IF ANY.
+
+6. TERMINATION
+
+   This License terminates automatically if you breach any of its conditions.
+   On termination, you must stop using and distributing the Software and
+   destroy all copies in your possession or control. Sections 2(a), 2(b), 4,
+   5, and 7 survive termination.
+
+7. GOVERNING LAW
+
+   This License is governed by the laws applicable at the Author's principal
+   place of business, without regard to conflict-of-law rules. Nothing in this
+   License limits any mandatory rights you may have under applicable law.
+
+For permissions beyond this License, contact the Author through
+https://zeidexlink.zeidexsoft.com/zeidex or https://wa.me/message/RKVSFWSR5GI2A1.

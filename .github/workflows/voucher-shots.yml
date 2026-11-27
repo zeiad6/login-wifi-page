@@ -30,7 +30,7 @@ jobs:
 
       - name: Install Playwright Chromium and ffmpeg
         run: |
-          npm i --no-save playwright@1.49.1
+          npm i --no-save playwright@1.65.1
           npx playwright install --with-deps chromium
           sudo apt-get install -y --no-install-recommends ffmpeg
 

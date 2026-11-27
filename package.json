@@ -1,21 +1,32 @@
 {
   "name": "elbasha-hotspot",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "El Basha Net — MikroTik hotspot templates, turnkey RouterOS script and voucher studio",
+  "author": "Eng. Zeiad — ZeidexSoft (https://zeidexlink.zeidexsoft.com/zeidex)",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:check": "node scripts/build.mjs --check",
+    "build:demo": "node scripts/build-demo.mjs",
     "switch": "node scripts/switch-theme.mjs",
     "check:rsc": "node scripts/check-rsc.mjs scripts/elbasha_turnkey.rsc",
-    "lint": "eslint scripts/*.mjs",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "lint": "eslint scripts/*.mjs tests/*.mjs",
+    "test": "npm run test:static && npm run test:e2e",
+    "test:static": "node --test --test-reporter=spec tests/static.test.mjs",
+    "test:e2e": "node --test --test-reporter=spec tests/themes.test.mjs && node --test --test-reporter=spec tests/vouchers.test.mjs",
+    "check": "npm run lint && npm run check:rsc && npm run check:secrets && npm run test:static",
     "previews": "node scripts/make-previews.mjs",
-    "build:fonts": "python3 scripts/build-fonts.py",
-    "check": "npm run lint && npm run check:rsc"
+    "voucher-shots": "node scripts/make-voucher-shots.mjs",
+    "perf": "node scripts/perf.mjs",
+    "build:fonts": "python3 scripts/build-fonts.py"
   },
   "devDependencies": {
     "@eslint/js": "9.17.0",
     "eslint": "9.17.0",
-    "html-minifier-terser": "7.2.0"
+    "html-minifier-terser": "7.2.0",
+    "playwright": "^1.65.1"
   }
 }

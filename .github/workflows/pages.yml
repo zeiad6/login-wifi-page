@@ -1,0 +1,65 @@
+name: Deploy live demo
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'themes/**'
+      - 'fonts/**'
+      - 'vouchers/**'
+      - 'previews/**'
+      - 'assets/**'
+      - 'gallery.html'
+      - 'LICENSE'
+      - 'scripts/build-demo.mjs'
+      - 'scripts/theme-kit/**'
+      - '.github/workflows/pages.yml'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the static demo with fake RouterOS values
+        run: node scripts/build-demo.mjs
+      - name: Check the demo has the landing page and every theme
+        run: |
+          test -f _site/index.html
+          test -f _site/gallery.html
+          test -f _site/vouchers/vouchers.html
+          test -f _site/LICENSE
+          test ! -L _site/themes/luxury-gold/fonts
+          for t in apple-clean aurora-glass cyberpunk holographic-future luxury-gold neo-brutalist nordic-studio obsidian-pro ocean-pulse oled-matrix riyadh-vision spatial-glass swiss-minimal; do
+            test -f "_site/themes/$t/login.html"
+            test -f "_site/themes/$t/status.html"
+            test -f "_site/themes/$t/alogin.html"
+            test -f "_site/themes/$t/logout.html"
+          done
+          ! grep -R -E '\$\([a-z][a-z0-9-]*\)' _site/themes --include='*.html'
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-24.04
+    needs: build
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

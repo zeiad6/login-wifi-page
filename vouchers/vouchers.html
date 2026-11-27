@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0a08'/%3E%3Cpath d='M15 28a24 24 0 0 1 34 0M22 36a14 14 0 0 1 20 0' fill='none' stroke='%23d6ab4a' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='45' r='3' fill='%23d6ab4a'/%3E%3C/svg%3E">
 <title>استوديو كروت الباشا نت</title>
 <!-- مكتبة QR محلية (بلا إنترنت). يجب أن يبقى الملف qrcode.min.js بجوار هذه الصفحة -->
 <script src="qrcode.min.js"></script>
@@ -46,6 +48,11 @@ td.sw{width:46px}td.qty{width:92px}td.del{width:40px}
 .icon-btn:hover{background:#f0ede6}
 
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.status{margin:12px 0 0;padding:10px 12px;border-radius:9px;font-size:.86rem;line-height:1.6;border:1px solid #cfd8dc;background:#f4f7f8;color:#1f3b45}
+.status.ok{border-color:#b7dcc6;background:#eef9f1;color:#14532d}
+.status.err{border-color:#efc2bd;background:#fff2f0;color:#8e1b14}
+.status.info{border-color:#c7d7ef;background:#f1f6ff;color:#1e3a6e}
+button.act:disabled,button.alt:disabled,button.ghost:disabled{opacity:.55;cursor:not-allowed}
 button.act{font:inherit;font-weight:700;padding:10px 18px;border:0;border-radius:9px;background:var(--ink);color:var(--gold-soft);cursor:pointer}
 button.alt{background:#e7e3d8;color:var(--ink)}
 button.ghost{background:none;border:1px solid #bbb;color:var(--ink)}
@@ -53,9 +60,9 @@ button.ghost{background:none;border:1px solid #bbb;color:var(--ink)}
 details{margin-top:14px}
 summary{cursor:pointer;font-weight:700;font-size:.9rem}
 
-/* ===== صفحة A4: 3 أعمدة × 7 صفوف = 21 كرتاً ===== */
+/* ===== صفحة A4: عدد الكروت والهوامش قابلة للضبط ===== */
 @page{size:A4;margin:8mm}
-.sheet{width:194mm;margin:0 auto 16px;display:grid;grid-template-columns:repeat(var(--cols,3),1fr);grid-auto-rows:var(--cardh,38mm);background:var(--paper);break-after:page;box-shadow:0 1px 8px rgba(0,0,0,.12)}
+.sheet{width:var(--sheetw,194mm);margin:0 auto 16px;display:grid;grid-template-columns:repeat(var(--cols,3),1fr);grid-auto-rows:var(--cardh,38mm);background:var(--paper);break-after:page;box-shadow:0 1px 8px rgba(0,0,0,.12)}
 .sheet:last-child{break-after:auto}
 .sheet.preview{box-shadow:none;background:none;width:auto;margin:0;gap:4mm;grid-template-columns:repeat(auto-fill,minmax(70mm,1fr))}
 
@@ -105,16 +112,44 @@ summary{cursor:pointer;font-weight:700;font-size:.9rem}
 
 @media print{
   body{background:none}
-  .ctrl,.previews-wrap,.noprint{display:none!important}
+  .ctrl,.previews-wrap,.noprint,.status{display:none!important}
   .sheet{margin:0;box-shadow:none}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* == Developer credit v2 == */
+.dev-credit-v2{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding:13px 14px 13px 18px;border:1px solid color-mix(in srgb,var(--accent,#d6ab4a) 26%,transparent);border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#d6ab4a) 10%,transparent),transparent 55%),color-mix(in srgb,var(--surface,#fff) 78%,transparent);box-shadow:0 18px 42px -32px rgba(0,0,0,.7);overflow:hidden}
+.dev-credit-v2::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:3px;background:linear-gradient(180deg,var(--accent,#d6ab4a),var(--accent-2,var(--accent,#d6ab4a)))}
+.dev-brand{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 230px;text-decoration:none;color:inherit}
+.dev-avatar{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent,#d6ab4a),var(--accent-2,var(--accent,#d6ab4a)));color:var(--accent-ink,#111);font:900 1.3rem/1 var(--font-num,ui-monospace,monospace);letter-spacing:-.08em;box-shadow:0 8px 18px -10px color-mix(in srgb,var(--accent,#d6ab4a) 70%,transparent)}
+.dev-meta{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.dev-meta small{font-size:.68rem;font-weight:700;letter-spacing:.08em;color:var(--muted,#777)}
+.dev-meta strong{font-size:.94rem;font-weight:800;color:var(--ink,#111);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dev-meta em{font-style:normal;font-family:var(--font-num,ui-monospace,monospace);font-size:.68rem;font-weight:700;letter-spacing:.08em;color:var(--accent,#d6ab4a);direction:ltr;unicode-bidi:isolate}
+.dev-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dev-links a{width:40px;height:40px;display:grid;place-items:center;border-radius:11px;color:var(--muted,#777);border:1px solid color-mix(in srgb,var(--accent,#d6ab4a) 22%,transparent);background:color-mix(in srgb,var(--surface-2,#f5f5f5) 60%,transparent);transition:transform .2s var(--ease,ease),color .2s,border-color .2s,background-color .2s}
+.dev-links a:hover,.dev-links a:focus-visible{color:var(--ink,#111);border-color:var(--accent,#d6ab4a);background:color-mix(in srgb,var(--accent,#d6ab4a) 13%,transparent);transform:translateY(-2px)}
+.dev-links svg{width:18px;height:18px}
+.dev-links a.is-wa{color:#25d366;border-color:rgba(37,211,102,.35);background:rgba(37,211,102,.09)}
+.dev-wa{position:fixed;inset-inline-start:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:90;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#31e475,#128c4a);color:#fff;text-decoration:none;box-shadow:0 14px 30px -8px rgba(18,140,74,.7),inset 0 1px 0 rgba(255,255,255,.28);transition:transform .2s var(--ease,ease),box-shadow .2s}
+.dev-wa:hover,.dev-wa:focus-visible{transform:translateY(-3px) scale(1.04);box-shadow:0 18px 36px -8px rgba(18,140,74,.8),inset 0 1px 0 rgba(255,255,255,.28)}
+.dev-wa::before{content:"";position:absolute;inset:-5px;border-radius:inherit;border:1px solid rgba(37,211,102,.5);animation:dev-wa-pulse 2.8s ease-out infinite}
+.dev-wa svg{width:29px;height:29px;position:relative;z-index:1}
+.dev-wa-tip{position:absolute;inset-inline-start:calc(100% + 10px);top:50%;transform:translateY(-50%) translateX(-4px);white-space:nowrap;background:var(--ink,#111);color:var(--bg,#fff);font-size:.72rem;font-weight:700;padding:7px 10px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.dev-wa:hover .dev-wa-tip,.dev-wa:focus-visible .dev-wa-tip{opacity:1;transform:translateY(-50%)}
+@keyframes dev-wa-pulse{0%{transform:scale(.88);opacity:.8}70%{transform:scale(1.35);opacity:0}100%{opacity:0}}
+@media (max-width:560px){.dev-credit-v2{padding:12px}.dev-links a{width:38px;height:38px}.dev-wa{width:50px;height:50px}.dev-wa-tip{display:none}body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){.dev-wa::before{animation:none}.dev-links a,.dev-wa{transition:none}}
+@media print{.dev-credit-v2,.dev-wa{display:none!important}}
+/* == /Developer credit v2 == */
 </style>
+<style id="pageStyle">@page{size:A4;margin:8mm}</style>
 </head>
 <body>
 
-<form class="ctrl" id="ctrl" onsubmit="return false">
+<form class="ctrl" id="ctrl">
   <h1><svg viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#0b0a08"/><g fill="#d6ab4a"><path d="M31 62L26 31 46 46 64 20 82 46 102 31 97 62Z"/><path d="M31 67H97V74H31Z"/><circle cx="26" cy="27" r="5"/><circle cx="64" cy="15" r="5.5"/><circle cx="102" cy="27" r="5"/><circle cx="64" cy="106" r="5.5"/><path d="M45.6 90.6A24 24 0 0 1 82.4 90.6M54.8 98.3A12 12 0 0 1 73.2 98.3" fill="none" stroke="#d6ab4a" stroke-width="7.5" stroke-linecap="round"/></g></svg> استوديو كروت الباشا نت</h1>
+  <div class="status" id="status" role="status" aria-live="polite" hidden></div>
   <p class="hint">برنامج الطباعة المجاني هو متصفحك نفسه: صمّم الفئات هنا، ثم زر <b>طباعة</b> يفتح نافذة الطباعة — اطبع على ورق أو احفظ PDF، بلا تثبيت أي برنامج وبلا إنترنت.</p>
 
   <h2>الفئات (الباقات)</h2>
@@ -144,9 +179,30 @@ summary{cursor:pointer;font-weight:700;font-size:.9rem}
       </select>
     </label>
     <label>عنوان الهوتسبوت (dns-name)<input id="host" value="elbasha.net" dir="ltr"></label>
-    <label>طول رقم الكرت (10 أو أكثر)<input id="genLen" type="number" min="8" max="16" value="10"></label>
+    <label>طول رقم الكرت (8 إلى 16)<input id="genLen" type="text" inputmode="numeric" pattern="[0-9٠-٩]{1,2}" value="10" dir="ltr"></label>
+    <label>عدد الكروت في صفحة A4
+      <select id="perSheet">
+        <option value="12">12 كرتاً (4 صفوف)</option>
+        <option value="15">15 كرتاً (5 صفوف)</option>
+        <option value="18">18 كرتاً (6 صفوف)</option>
+        <option value="21" selected>21 كرتاً (7 صفوف)</option>
+      </select>
+    </label>
+    <label>هامش الصفحة (مم، 0-20)<input id="pageMargin" type="text" inputmode="numeric" pattern="[0-9٠-٩]{1,2}" value="8" dir="ltr"></label>
     <label class="chk"><input type="checkbox" id="showSpeed" checked> إظهار سطر السرعة على الكرت</label>
     <label class="chk"><input type="checkbox" id="mixSheet"> خلط الفئات في صفحة واحدة</label>
+  </div>
+
+  <h2>الإعدادات المحفوظة (Presets)</h2>
+  <p class="hint">احفظ أكثر من إعداد (مثلاً حملة رمضان وحملة الصيف) واستدعِه لاحقاً. تُحفظ داخل المتصفح فقط، لذا صدّر نسخة JSON للنسخ الاحتياطي.</p>
+  <div class="settings">
+    <label>اسم الإعداد<input id="presetName" maxlength="40" placeholder="مثال: حملة رمضان 2026"></label>
+    <label>الإعدادات المحفوظة<select id="presetSel"><option value="">— اختر إعداداً —</option></select></label>
+  </div>
+  <div class="row noprint">
+    <button type="button" class="ghost" id="btnPresetSave">حفظ الإعداد</button>
+    <button type="button" class="ghost" id="btnPresetLoad">تحميل المحدد</button>
+    <button type="button" class="ghost" id="btnPresetDelete">حذف المحدد</button>
   </div>
 
   <div class="row">
@@ -167,6 +223,18 @@ summary{cursor:pointer;font-weight:700;font-size:.9rem}
   </details>
   <p class="hint">الرمز QR يفتح صفحة الدخول ويُدخل الرقم تلقائياً بتشفير CHAP، فلا يكتب العميل شيئاً. عند الطباعة اختر المقياس 100% (بلا "ملاءمة للصفحة") لتبقى مقاسات القص صحيحة، وفعّل "رسوم الخلفية / Background graphics".</p>
 </form>
+<div class="dev-credit-v2 rise" style="--i:5" role="group" aria-label="معلومات المطور">
+  <a class="dev-brand" href="https://zeidexlink.zeidexsoft.com/zeidex" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="موقع المهندس زياد — ZeidexSoft">
+    <span class="dev-avatar" aria-hidden="true">Z</span>
+    <span class="dev-meta"><small>تم التطوير بواسطة</small><strong>المهندس زياد</strong><em>ZEIDEXSOFT</em></span>
+  </a>
+  <nav class="dev-links" aria-label="روابط المطور">
+    <a href="https://zeidexlink.zeidexsoft.com/zeidex" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="موقع المطور" title="موقع المطور"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></a>
+    <a href="https://github.com/zeiad6" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.9 10.9c.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.2-1.6-1.2-1.6-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 1.7 2.6 1.2 3.2.9.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg></a>
+    <a class="is-wa" href="https://wa.me/message/RKVSFWSR5GI2A1" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="واتساب المطور" title="واتساب المطور"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.6.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6-.1-.2-.7-1.7-.9-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.8-.7 2.1-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg></a>
+    <a href="https://t.me/Zeidexlink_bot" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="تيليجرام" title="تيليجرام"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.6 20c-.2 1.1-.9 1.4-1.8.9l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-4.9 9-8.1c.4-.3-.1-.5-.6-.2L6.1 13.3 1.3 11.8c-1-.3-1-1 .2-1.5L20.6 3c.9-.3 1.6.2 1.3 1.3z"/></svg></a>
+  </nav>
+</div>
 
 <div class="previews-wrap noprint" id="previewWrap" hidden>
   <h2>معاينة فئة من كل باقة</h2>
@@ -174,12 +242,17 @@ summary{cursor:pointer;font-weight:700;font-size:.9rem}
 </div>
 
 <div id="out"></div>
+<p class="hint" id="emptyState">لا توجد كروت بعد. اضبط الكميات ثم اضغط «توليد فقط» أو «توليد وطباعة».</p>
 
 <script>
 (function(){
+'use strict';
 var $=function(id){return document.getElementById(id)};
-var STORE='elbasha-vouchers-v4';
-var PER_SHEET=21, COLS=3;
+var STORE='elbasha-vouchers-v5', LEGACY='elbasha-vouchers-v4', PRESETS='elbasha-voucher-presets-v1';
+var MAX_CATS=50, MAX_CAT_QTY=2000, MAX_TOTAL=10000, MAX_RENDER=2000, MAX_IMPORT=512*1024, MAX_PRESETS=20, MAX_PRESET_BYTES=256*1024;
+var COLS=3, PER_SHEET=21;
+var DESIGNS={classic:1,ticket:1,minimal:1,premium:1};
+var SHEETS={12:1,15:1,18:1,21:1};
 var CROWN='<svg viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#0b0a08"/><g fill="#d6ab4a"><path d="M31 62L26 31 46 46 64 20 82 46 102 31 97 62Z"/><path d="M31 67H97V74H31Z"/><circle cx="26" cy="27" r="5"/><circle cx="64" cy="15" r="5.5"/><circle cx="102" cy="27" r="5"/><circle cx="64" cy="106" r="5.5"/><path d="M45.6 90.6A24 24 0 0 1 82.4 90.6M54.8 98.3A12 12 0 0 1 73.2 98.3" fill="none" stroke="#d6ab4a" stroke-width="7.5" stroke-linecap="round"/></g></svg>';
 
 // ===== الفئات الافتراضية: اسم، سرعة، سعر، صلاحية، بروفايل الراوتر، العدد، اللون =====
@@ -192,31 +265,160 @@ var DEFAULTS=[
 function clone(a){return JSON.parse(JSON.stringify(a))}
 var cats=clone(DEFAULTS);
 
-function load(){try{var s=localStorage.getItem(STORE);if(s){var d=JSON.parse(s);if(d&&d.cats&&d.cats.length)cats=d.cats;
-  if(d.host)$('host').value=d.host;if(d.len)$('genLen').value=d.len;
-  if('showSpeed' in d)$('showSpeed').checked=d.showSpeed;if('mix' in d)$('mixSheet').checked=d.mix;
-  if(d.design)$('design').value=d.design;}}catch(e){}}
-function save(){try{localStorage.setItem(STORE,JSON.stringify({cats:cats,host:$('host').value,len:$('genLen').value,showSpeed:$('showSpeed').checked,mix:$('mixSheet').checked,design:$('design').value}))}catch(e){}}
+// ===== أدوات التحقق: كل قيمة تدخل DOM أو أمر RouterOS تمر من allow-list صارم =====
+function toLatinDigits(v){return String(v==null?'':v).replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660)}).replace(/[\u06f0-\u06f9]/g,function(d){return String(d.charCodeAt(0)-0x06f0)})}
+function cleanText(v,max){return String(v==null?'':v).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u2028\u2029]/g,'').replace(/\s+/g,' ').trim().slice(0,max)}
+function clampInt(v,min,max,fallback){
+  var s=toLatinDigits(v).replace(/[^\d-]/g,''),n=parseInt(s,10);
+  if(!isFinite(n))return fallback;
+  return Math.min(max,Math.max(min,n));
+}
+function validColor(v){var s=cleanText(v,9);return /^#[0-9a-fA-F]{3,8}$/.test(s)?s:'#b8892c'}
+function validIdent(v){var s=cleanText(v,32);return /^[A-Za-z0-9_-]+$/.test(s)?s:''}
+function validUptime(v){
+  var s=toLatinDigits(v).replace(/\s+/g,'').toLowerCase();
+  if(!s)return '';
+  var m=s.match(/^(?:(\d{1,5})w)?(?:(\d{1,5})d)?(?:(\d{1,5})h)?(?:(\d{1,5})m)?(?:(\d{1,5})s)?$/);
+  if(!m||!m.slice(1).some(function(x){return x!==undefined}))return '';
+  // RouterOS expects units in this order. Rebuild from the captured groups so
+  // "1d2h" stays valid while "2h1d", "1d1d" and "1x" are rejected.
+  var units=['w','d','h','m','s'],out='',total=0;
+  var factors={w:604800,d:86400,h:3600,m:60,s:1};
+  for(var i=0;i<units.length;i++)if(m[i+1]!==undefined){
+    var n=parseInt(m[i+1],10);out+=n+units[i];total+=n*factors[units[i]];
+  }
+  return total>0?out:'';
+}
+function validHost(v){
+  var s=cleanText(v,120).toLowerCase();
+  if(!s||s.length>120||/[\/\\?#@\s]/.test(s)||s.indexOf('..')>=0)return '';
+  if(!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?::\d{1,5})?$/.test(s))return '';
+  return s;
+}
+function normalizeCat(c){
+  c=(c&&typeof c==='object')?c:{};
+  return {
+    label:cleanText(c.label,40)||'باقة',
+    speed:cleanText(c.speed,40),
+    price:cleanText(c.price,40),
+    validity:cleanText(c.validity,40),
+    uptime:('uptime' in c)?validUptime(c.uptime):'1d',
+    profile:('profile' in c)?validIdent(c.profile):'eb-new',
+    qty:clampInt(c.qty,0,MAX_CAT_QTY,0),
+    color:validColor(c.color)
+  };
+}
+function normalizeConfig(d){
+  if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('الملف لا يحتوي كائناً صالحاً.');
+  if(!Array.isArray(d.cats)||!d.cats.length)throw new Error('لا توجد فئات (cats) في الملف.');
+  if(d.cats.length>MAX_CATS)throw new Error('عدد الفئات أكبر من الحد المسموح ('+MAX_CATS+').');
+  var outCats=d.cats.map(normalizeCat);
+  var total=outCats.reduce(function(s,c){return s+c.qty},0);
+  if(total>MAX_TOTAL)throw new Error('إجمالي الكروت '+total+' يتجاوز الحد '+MAX_TOTAL+'. قلّل الكميات.');
+  var design=cleanText(d.design,20);
+  var per=clampInt(d.perSheet,12,21,PER_SHEET);
+  if(!SHEETS[per])per=PER_SHEET;
+  return {
+    cats:outCats,
+    host:validHost(d.host)||'elbasha.net',
+    len:clampInt(d.len,8,16,10),
+    showSpeed:!!d.showSpeed,
+    mix:!!d.mix,
+    design:DESIGNS[design]?design:'classic',
+    perSheet:per,
+    pageMargin:clampInt(d.pageMargin,0,20,8)
+  };
+}
+function snapshot(){
+  return {
+    cats:cats.map(normalizeCat),
+    host:validHost($('host').value)||'elbasha.net',
+    len:clampInt($('genLen').value,8,16,10),
+    showSpeed:$('showSpeed').checked,
+    mix:$('mixSheet').checked,
+    design:DESIGNS[$('design').value]?$('design').value:'classic',
+    perSheet:getPerSheet(),
+    pageMargin:getPageMargin()
+  };
+}
+
+// ===== حالة الواجهة: رسائل واضحة بدل alert =====
+function setStatus(msg,type){
+  var s=$('status');if(!s)return;
+  s.textContent=msg||'';
+  s.className='status'+(type?' '+type:'');
+  s.hidden=!msg;
+  s.setAttribute('role',type==='err'?'alert':'status');
+}
+function getPerSheet(){var n=clampInt($('perSheet').value,12,21,PER_SHEET);return SHEETS[n]?n:PER_SHEET}
+function getPageMargin(){return clampInt($('pageMargin').value,0,20,8)}
+// In non-mixed mode every category starts a fresh sheet, so the real page count
+// is the sum of per-category ceilings, not ceil(total/per). The printed status
+// must match what the browser will actually print.
+function pageCount(total,per,mix){
+  if(total<=0)return 0;
+  if(mix)return Math.ceil(total/per);
+  return cats.reduce(function(s,c){var q=+c.qty||0;return s+(q>0?Math.ceil(q/per):0)},0);
+}
+function applyPageLayout(){
+  var per=getPerSheet(),margin=getPageMargin(),rows=per/COLS;
+  var cardH=Math.min(38,(297-2*margin)/rows);
+  $('pageStyle').textContent='@page{size:A4;margin:'+margin+'mm}';
+  document.documentElement.style.setProperty('--sheetw',(210-2*margin)+'mm');
+  document.documentElement.style.setProperty('--cardh',cardH.toFixed(2)+'mm');
+  updateCount();
+}
+
+// ===== التخزين المحلي: بيانات v4/v5 تُنقّى بالكامل قبل الاستخدام =====
+var storageWarned=false;
+function storageError(){if(!storageWarned){storageWarned=true;setStatus('تعذر حفظ الإعدادات في المتصفح (قد يكون التخزين ممتلئاً أو معطلاً). صدّر نسخة JSON للاحتفاظ بها.','err')}}
+function save(){
+  try{localStorage.setItem(STORE,JSON.stringify(snapshot()));return true}
+  catch(e){storageError();return false}
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(STORE)||localStorage.getItem(LEGACY);
+    if(!raw)return false;
+    var cfg=normalizeConfig(JSON.parse(raw));
+    applyConfig(cfg,false);
+    return true;
+  }catch(e){
+    setStatus('تم تجاهل إعدادات محفوظة تالفة. استعادة الافتراضي آمنة.','info');
+    return false;
+  }
+}
+function applyConfig(cfg,persist){
+  cats=cfg.cats.map(normalizeCat);
+  $('host').value=cfg.host;
+  $('genLen').value=cfg.len;
+  $('showSpeed').checked=cfg.showSpeed;
+  $('mixSheet').checked=cfg.mix;
+  $('design').value=cfg.design;
+  $('perSheet').value=cfg.perSheet;
+  $('pageMargin').value=cfg.pageMargin;
+  renderRows();
+  applyPageLayout();
+  if(persist!==false)save();
+}
 
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-// Strict allow-lists for values that reach a CSS style attribute or a router
-// command, so imported JSON (#5) or pasted names can't inject CSS or break out
-// of the quoted /ip hotspot user add command when copied into the terminal.
-function safeColor(v){v=String(v==null?'':v).trim();return /^#[0-9a-fA-F]{3,8}$/.test(v)?v:'#b8892c'}
-function safeIdent(v){return String(v==null?'':v).replace(/[^A-Za-z0-9_-]/g,'').slice(0,32)||'eb-new'}
-function safeUptime(v){var m=String(v==null?'':v).replace(/\s+/g,'').match(/^(?:\d+[wdhms])+$/i);return m?m[0]:''}
-// Same 4-digit grouping as the login field, so the printed code matches what the customer types.
 function group(v){return v.replace(/(.{4})(?=.)/g,'$1 ')}
-function host(){return $('host').value.replace(/^\s+|\s+$/g,'')}
+function host(){return validHost($('host').value)||'elbasha.net'}
 
 function qrSvg(text){
-  if(typeof qrcode!=='function')return '<div class="na">QR</div>';
-  var q=qrcode(0,'M');q.addData(text);q.make();
-  return q.createSvgTag({cellSize:2,margin:0,scalable:true});
+  try{
+    if(typeof qrcode!=='function')return '<div class="na" role="img" aria-label="رمز QR غير متاح: مكتبة QR غير محمّلة">QR</div>';
+    var q=qrcode(0,'M');q.addData(text);q.make();
+    return q.createSvgTag({cellSize:2,margin:0,scalable:true});
+  }catch(e){
+    return '<div class="na" role="img" aria-label="تعذر توليد رمز QR لهذا الكرت">QR</div>';
+  }
 }
 
 // ===== بناء جدول تعديل الفئات =====
 var FIELDS=[['label','text'],['speed','text'],['price','text'],['validity','text'],['profile','text'],['uptime','text']];
+var FIELD_LABELS={label:'الاسم المطبوع',speed:'السرعة',price:'السعر',validity:'الصلاحية',profile:'بروفايل الراوتر',uptime:'مدة الاستخدام'};
 function renderRows(){
   var tb=$('catRows');tb.innerHTML='';
   cats.forEach(function(c,i){
@@ -224,29 +426,48 @@ function renderRows(){
     FIELDS.forEach(function(f){
       var td=document.createElement('td'),inp=document.createElement('input');
       inp.value=c[f[0]];inp.dir=(f[0]==='profile'||f[0]==='uptime')?'ltr':'auto';
-      inp.addEventListener('input',function(){c[f[0]]=inp.value;save()});
+      inp.setAttribute('aria-label',FIELD_LABELS[f[0]]+' للفئة '+(i+1));
+      inp.addEventListener('input',function(){
+        if(f[0]==='profile')c.profile=cleanText(inp.value,32);
+        else if(f[0]==='uptime')c.uptime=validUptime(inp.value);
+        else c[f[0]]=cleanText(inp.value,40);
+        save();
+      });
       td.appendChild(inp);tr.appendChild(td);
     });
     var tq=document.createElement('td');tq.className='qty';var q=document.createElement('input');
-    q.type='number';q.min=0;q.max=2100;q.value=c.qty;
-    q.addEventListener('input',function(){c.qty=Math.min(2100,Math.max(0,+q.value||0));save();updateCount()});
+    q.type='text';q.inputMode='numeric';q.value=c.qty;q.dir='ltr';
+    q.setAttribute('aria-label','عدد الكروت للفئة '+(i+1));
+    q.addEventListener('input',function(){
+      var raw=toLatinDigits(q.value).replace(/[^\d]/g,'');
+      if(raw===''){c.qty=0;q.value='';save();updateCount();return}
+      var n=Math.min(MAX_CAT_QTY,parseInt(raw,10)||0);c.qty=n;q.value=String(n);save();updateCount();
+    });
+    q.addEventListener('blur',function(){q.value=String(c.qty)});
     tq.appendChild(q);tr.appendChild(tq);
     var tc=document.createElement('td');tc.className='sw';var col=document.createElement('input');
-    col.type='color';col.value=c.color;col.className='catdot';
-    col.addEventListener('input',function(){c.color=col.value;save()});
+    col.type='color';col.value=validColor(c.color);col.className='catdot';
+    col.setAttribute('aria-label','لون الفئة '+(i+1));
+    col.addEventListener('input',function(){c.color=validColor(col.value);save()});
     tc.appendChild(col);tr.appendChild(tc);
     var tdd=document.createElement('td');tdd.className='del';
-    if(cats.length>1){var b=document.createElement('button');b.type='button';b.className='icon-btn';b.textContent='🗑';b.title='حذف الفئة';
-      b.addEventListener('click',function(){cats.splice(i,1);renderRows();save();updateCount()});tdd.appendChild(b)}
+    if(cats.length>1){
+      var b=document.createElement('button');b.type='button';b.className='icon-btn';b.textContent='🗑';b.title='حذف الفئة';b.setAttribute('aria-label','حذف الفئة '+(i+1));
+      b.addEventListener('click',function(){
+        if(!confirm('حذف الفئة "'+c.label+'"؟'))return;
+        cats.splice(i,1);renderRows();save();updateCount();
+      });
+      tdd.appendChild(b);
+    }
     tr.appendChild(tdd);tb.appendChild(tr);
   });
   updateCount();
 }
 
 function cardHtml(cat,code,preview){
-  var url='http://'+host()+'/login?v='+encodeURIComponent(code);
+  var url='http://'+host()+'/login#v='+encodeURIComponent(code);
   var speed=$('showSpeed').checked&&cat.speed?'<div class="speed">السرعة: '+esc(cat.speed)+'</div>':'';
-  return '<article class="card'+(preview?' preview-card':'')+'" data-design="'+esc($('design').value)+'" style="--a:'+safeColor(cat.color)+'">'+
+  return '<article class="card'+(preview?' preview-card':'')+'" data-design="'+esc(DESIGNS[$('design').value]?$('design').value:'classic')+'" style="--a:'+validColor(cat.color)+'">'+
     '<div class="head">'+CROWN+'<span>الباشا نت</span><span class="pkg">'+esc(cat.label)+'</span></div>'+
     speed+
     '<div class="code-box"><small>رقم الكرت</small><div class="code">'+esc(group(code))+'</div></div>'+
@@ -256,15 +477,33 @@ function cardHtml(cat,code,preview){
 }
 
 // Uniform random digits: bytes >= 250 are discarded so every digit 0-9 is equally likely.
-function randomCode(len){var s='',b=new Uint8Array(1);while(s.length<len){crypto.getRandomValues(b);if(b[0]<250)s+=b[0]%10}return s}
-function genCodes(total,len,seen){var list=[];while(list.length<total){var c=randomCode(len);if(!seen[c]){seen[c]=1;list.push(c)}}return list}
+// Never fall back to Math.random: a predictable voucher is worse than a clear error.
+function randomCode(len){
+  if(!window.crypto||typeof crypto.getRandomValues!=='function')throw new Error('المتصفح لا يوفر مولّد أرقام عشوائية آمن (crypto). استخدم متصفحاً حديثاً.');
+  var s='',b=new Uint8Array(1),guard=0;
+  while(s.length<len){
+    crypto.getRandomValues(b);
+    if(b[0]<250)s+=b[0]%10;
+    if(++guard>len*2000)throw new Error('تعذر توليد رقم عشوائي آمن. أعد المحاولة.');
+  }
+  return s;
+}
+function genCodes(total,len,seen){
+  var list=[],guard=0,max=total*200+10000;
+  while(list.length<total){
+    if(++guard>max)throw new Error('تعذر توليد '+total+' كرتاً فريداً بطول '+len+'. زد طول الكرت أو قلّل العدد.');
+    var c=randomCode(len);
+    if(!seen[c]){seen[c]=1;list.push(c)}
+  }
+  return list;
+}
 
 // flat: [{cat,code},...] -> chunked into A4 sheets
-function sheetsHtml(flat){
+function sheetsHtml(flat,perSheet){
   var html='';
-  for(var i=0;i<flat.length;i+=PER_SHEET){
+  for(var i=0;i<flat.length;i+=perSheet){
     html+='<section class="sheet" style="--cols:'+COLS+'">';
-    flat.slice(i,i+PER_SHEET).forEach(function(it){html+=cardHtml(it.cat,it.code)});
+    flat.slice(i,i+perSheet).forEach(function(it){html+=cardHtml(it.cat,it.code)});
     html+='</section>';
   }
   return html;
@@ -277,89 +516,185 @@ function interleave(groups){
 }
 
 function updateCount(){
-  var t=cats.reduce(function(s,c){return s+(+c.qty||0)},0);
-  $('count').textContent=t?('الإجمالي: '+t+' كرت · '+Math.ceil(t/PER_SHEET)+' صفحة A4'):'لا كروت';
+  var t=cats.reduce(function(s,c){return s+(+c.qty||0)},0),per=getPerSheet(),pages=pageCount(t,per,$('mixSheet').checked);
+  $('count').textContent=t?('الإجمالي: '+t+' كرت · '+pages+' صفحة A4 · '+per+' كرت/صفحة'):'لا كروت';
+  if(t>MAX_TOTAL)$('count').textContent+=' · تجاوز الحد '+MAX_TOTAL;
+  else if(t>MAX_RENDER)$('count').textContent+=' · أقصى دفعة '+MAX_RENDER;
 }
 
 function generate(){
-  var len=Math.min(16,Math.max(8,+$('genLen').value||10)),seen={},mix=$('mixSheet').checked;
-  var tag='eb-batch-'+new Date().toISOString().slice(0,10),rsc=[];
-  var groups=cats.filter(function(c){return (+c.qty||0)>0}).map(function(c){
-    var codes=genCodes(+c.qty,len,seen);
-    var ut=safeUptime(c.uptime);
-    var up=ut?' limit-uptime='+ut:'';
-    var prof=safeIdent(c.profile);
-    codes.forEach(function(code){rsc.push('/ip hotspot user add name="'+code+'" password="'+code+'" profile="'+prof+'"'+up+' comment="'+tag+'"')});
-    return {cat:c,codes:codes};
-  });
-  $('rsc').value=rsc.join('\n');
-  if(mix){
-    $('out').innerHTML=sheetsHtml(interleave(groups));
-  } else {
-    // one category per sheet-run: never mix tiers on a page
-    $('out').innerHTML=groups.map(function(g){
-      return sheetsHtml(g.codes.map(function(code){return {cat:g.cat,code:code}}));
+  try{
+    var h=validHost($('host').value);
+    if(!h){setStatus('عنوان الهوتسبوت غير صالح. اكتب اسماً مثل elbasha.net بلا http أو مسار.','err');$('host').focus();return 0}
+    var len=clampInt($('genLen').value,8,16,10),per=getPerSheet(),mix=$('mixSheet').checked;
+    var total=cats.reduce(function(s,c){return s+(+c.qty||0)},0);
+    if(total<=0){setStatus('لا توجد كروت. أضف كمية لفئة واحدة على الأقل.','err');return 0}
+    if(total>MAX_TOTAL){setStatus('إجمالي الكروت '+total+' يتجاوز الحد '+MAX_TOTAL+'. قلّل الكميات.','err');return 0}
+    if(total>MAX_RENDER){setStatus('الدفعة الواحدة محدودة بـ '+MAX_RENDER+' كرتاً حتى لا يتجمد المتصفح. ولّد الباقي في دفعة ثانية.','err');return 0}
+    cats.forEach(function(c,i){
+      if((+c.qty||0)>0&&!validIdent(c.profile))throw new Error('بروفايل الفئة '+(i+1)+' غير صالح. استخدم أحرفاً إنجليزية وأرقاماً و- و_ فقط.');
+      if((+c.qty||0)>0&&!validUptime(c.uptime))throw new Error('مدة الاستخدام في الفئة '+(i+1)+' مطلوبة ويجب أن تكون صيغة صحيحة مثل 1d أو 12h.');
+    });
+    var tag='eb-batch-'+new Date().toISOString().slice(0,10),rsc=[];
+    var seen=Object.create(null);
+    var groups=cats.filter(function(c){return (+c.qty||0)>0}).map(function(c){
+      var codes=genCodes(+c.qty,len,seen);
+      var ut=validUptime(c.uptime),up=ut?' limit-uptime='+ut:'',prof=validIdent(c.profile);
+      codes.forEach(function(code){
+        if(!new RegExp('^\\d{'+len+'}$').test(code))throw new Error('كود غير صالح قبل إرساله للراوتر.');
+        rsc.push('/ip hotspot user add name="'+code+'" password="'+code+'" profile="'+prof+'"'+up+' comment="'+tag+'"');
+      });
+      return {cat:c,codes:codes};
+    });
+    $('rsc').value=rsc.join('\n');
+    $('out').innerHTML=mix?sheetsHtml(interleave(groups),per):groups.map(function(g){
+      return sheetsHtml(g.codes.map(function(code){return {cat:g.cat,code:code}}),per);
     }).join('');
+    $('emptyState').hidden=true;
+    save();
+    setStatus('تم توليد '+total+' كرتاً في '+pageCount(total,per,mix)+' صفحة A4. راجع المعاينة ثم اطبع.','ok');
+    return total;
+  }catch(e){
+    setStatus(e&&e.message?e.message:'تعذر توليد الكروت.','err');
+    return 0;
   }
-  save();
-  return groups.length;
 }
 
 function showPreview(){
-  var p=$('preview');p.innerHTML=cats.map(function(c){return cardHtml(c,randomCode(+$('genLen').value||10),true)}).join('');
-  $('previewWrap').hidden=false;
+  try{
+    var p=$('preview');
+    p.innerHTML=cats.map(function(c){return cardHtml(c,randomCode(clampInt($('genLen').value,8,16,10)),true)}).join('');
+    $('previewWrap').hidden=false;
+    setStatus('معاينة تصميم من كل فئة. الأرقام المعروضة عشوائية ولا تُحفظ.','info');
+  }catch(e){setStatus(e.message||'تعذر عرض المعاينة.','err')}
 }
 
-// --- wire up ---
-load();renderRows();
-['host','genLen','showSpeed','mixSheet','design'].forEach(function(id){$(id).addEventListener('input',function(){save();updateCount()})});
+// ===== Presets: إعدادات متعددة داخل المتصفح، مع تحقق كامل عند القراءة =====
+function readPresets(){
+  try{
+    var d=JSON.parse(localStorage.getItem(PRESETS)||'{}'),out={};
+    if(!d||typeof d!=='object'||Array.isArray(d))return out;
+    Object.keys(d).slice(0,MAX_PRESETS).forEach(function(k){
+      var name=cleanText(k,40);if(!name)return;
+      try{out[name]=normalizeConfig(d[k])}catch(e){}
+    });
+    return out;
+  }catch(e){return {}}
+}
+function writePresets(p){
+  try{
+    var raw=JSON.stringify(p);
+    if(raw.length>MAX_PRESET_BYTES){setStatus('حجم الإعدادات المحفوظة أكبر من الحد المسموح. احذف إعداداً قديماً.','err');return false}
+    localStorage.setItem(PRESETS,raw);return true
+  }
+  catch(e){setStatus('تعذر حفظ الإعداد (التخزين ممتلئ أو معطّل).','err');return false}
+}
+function refreshPresetSelect(selected){
+  var sel=$('presetSel'),p=readPresets(),names=Object.keys(p).sort();
+  sel.innerHTML='<option value="">— اختر إعداداً —</option>';
+  names.forEach(function(n){
+    var o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o);
+  });
+  if(selected&&p[selected])sel.value=selected;
+}
+
+// ===== wire up =====
+$('ctrl').addEventListener('submit',function(e){e.preventDefault()});
+load();
+renderRows();
+applyPageLayout();
+refreshPresetSelect();
+['host','genLen','showSpeed','mixSheet','design','perSheet','pageMargin'].forEach(function(id){
+  $(id).addEventListener('input',function(){applyPageLayout();save()});
+  $(id).addEventListener('change',function(){applyPageLayout();save()});
+});
 $('design').addEventListener('change',function(){if(!$('previewWrap').hidden)showPreview()});
-$('btnAddCat').addEventListener('click',function(){cats.push({label:'باقة جديدة',speed:'',price:'',validity:'',uptime:'1d',profile:'eb-new',qty:0,color:'#b8892c'});renderRows();save()});
+$('btnAddCat').addEventListener('click',function(){
+  if(cats.length>=MAX_CATS){setStatus('وصلت إلى الحد الأقصى '+MAX_CATS+' فئة.','err');return}
+  cats.push({label:'باقة جديدة',speed:'',price:'',validity:'',uptime:'1d',profile:'eb-new',qty:0,color:'#b8892c'});
+  renderRows();save();setStatus('أُضيفت فئة جديدة. عدّل بياناتها ثم ولّد الكروت.','info');
+});
 $('btnPreview').addEventListener('click',showPreview);
 $('btnGen').addEventListener('click',function(){generate()});
-$('btnGenPrint').addEventListener('click',function(){if(generate())window.print()});
-$('btnPrint').addEventListener('click',function(){window.print()});
-$('btnReset').addEventListener('click',function(){cats=clone(DEFAULTS);renderRows();$('out').innerHTML='';$('rsc').value='';save()});
+$('btnGenPrint').addEventListener('click',function(){
+  if(!generate())return;
+  var ready=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
+  ready.then(function(){window.print()}).catch(function(){window.print()});
+});
+$('btnPrint').addEventListener('click',function(){
+  if(!$('out').children.length){setStatus('ولّد الكروت أولاً ثم اطبع.','info');return}
+  window.print();
+});
+$('btnReset').addEventListener('click',function(){
+  if(!confirm('استعادة الفئات الافتراضية؟ ستفقد التعديلات الحالية (الإعدادات المحفوظة تبقى).'))return;
+  cats=clone(DEFAULTS);
+  $('host').value='elbasha.net';$('genLen').value='10';$('showSpeed').checked=true;$('mixSheet').checked=false;
+  $('design').value='classic';$('perSheet').value='21';$('pageMargin').value='8';
+  $('out').innerHTML='';$('rsc').value='';$('emptyState').hidden=false;renderRows();applyPageLayout();save();
+  setStatus('تمت استعادة الإعدادات الافتراضية.','ok');
+});
 
 // Export/import the whole config as a JSON file, so category prices and package
 // plans survive a cleared browser cache (localStorage). Imported values are
-// sanitized before use (see safeColor/safeIdent/safeUptime).
-function snapshot(){return {cats:cats,host:$('host').value,len:$('genLen').value,showSpeed:$('showSpeed').checked,mix:$('mixSheet').checked,design:$('design').value}}
+// sanitized before use (see normalizeConfig).
 $('btnExport').addEventListener('click',function(){
-  var blob=new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'});
-  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='elbasha-vouchers-'+new Date().toISOString().slice(0,10)+'.json';
-  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+  try{
+    var blob=new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'});
+    var url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='elbasha-vouchers-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},1000);
+    setStatus('تم تصدير نسخة الإعدادات. احفظها خارج المتصفح.','ok');
+  }catch(e){setStatus('تعذر تصدير الإعدادات.','err')}
 });
 $('btnImport').addEventListener('click',function(){$('importFile').value='';$('importFile').click()});
 $('importFile').addEventListener('change',function(){
   var file=this.files&&this.files[0];if(!file)return;
+  if(file.size>MAX_IMPORT){setStatus('الملف أكبر من الحد المسموح (512KB).','err');this.value='';return}
+  if(file.type&&file.type!=='application/json'&&!/\.json$/i.test(file.name)){setStatus('اختر ملف JSON صالحاً.','err');this.value='';return}
   var r=new FileReader();
+  r.onerror=function(){setStatus('تعذر قراءة الملف.','err')};
   r.onload=function(){
     try{
-      var d=JSON.parse(r.result);
-      if(!d||!Array.isArray(d.cats)||!d.cats.length)throw new Error('no cats');
-      cats=d.cats.slice(0,50).map(function(c){c=c||{};return {
-        label:String(c.label==null?'باقة':c.label).slice(0,40),
-        speed:String(c.speed==null?'':c.speed).slice(0,40),
-        price:String(c.price==null?'':c.price).slice(0,40),
-        validity:String(c.validity==null?'':c.validity).slice(0,40),
-        uptime:safeUptime(c.uptime)||'1d',
-        profile:safeIdent(c.profile),
-        qty:Math.min(2100,Math.max(0,+c.qty||0)),
-        color:safeColor(c.color)
-      }});
-      if(d.host!=null)$('host').value=String(d.host).slice(0,120);
-      if(d.len!=null)$('genLen').value=Math.min(16,Math.max(8,+d.len||10));
-      if('showSpeed' in d)$('showSpeed').checked=!!d.showSpeed;
-      if('mix' in d)$('mixSheet').checked=!!d.mix;
-      if(d.design!=null)$('design').value=String(d.design);
-      renderRows();save();
-    }catch(e){alert('ملف إعدادات غير صالح.')}
+      var cfg=normalizeConfig(JSON.parse(String(r.result)));
+      if(!confirm('استيراد هذا الملف سيستبدل الإعدادات الحالية. هل تريد المتابعة؟'))return;
+      applyConfig(cfg,true);refreshPresetSelect();
+      setStatus('تم استيراد الإعدادات بنجاح. راجع الفئات قبل التوليد.','ok');
+    }catch(e){setStatus('ملف إعدادات غير صالح: '+(e.message||'تحقق من الصيغة.'),'err')}
   };
-  r.readAsText(file);
+  r.readAsText(file,'utf-8');
+  this.value='';
+});
+
+// ===== Presets UI =====
+$('btnPresetSave').addEventListener('click',function(){
+  var name=cleanText($('presetName').value,40);
+  if(!name){setStatus('اكتب اسماً للإعداد أولاً.','err');$('presetName').focus();return}
+  var p=readPresets();
+  if(!p[name]&&Object.keys(p).length>=MAX_PRESETS){setStatus('وصلت إلى الحد الأقصى '+MAX_PRESETS+' إعداداً محفوظاً. احذف واحداً أولاً.','err');return}
+  p[name]=snapshot();
+  if(!writePresets(p))return;
+  refreshPresetSelect(name);
+  setStatus('تم حفظ الإعداد "'+name+'".','ok');
+});
+$('btnPresetLoad').addEventListener('click',function(){
+  var name=$('presetSel').value,p=readPresets();
+  if(!name||!p[name]){setStatus('اختر إعداداً محفوظاً أولاً.','err');return}
+  if(!confirm('تحميل الإعداد "'+name+'"؟ سيستبدل الإعدادات الحالية غير المحفوظة.'))return;
+  applyConfig(p[name],true);
+  setStatus('تم تحميل الإعداد "'+name+'".','ok');
+});
+$('btnPresetDelete').addEventListener('click',function(){
+  var name=$('presetSel').value,p=readPresets();
+  if(!name||!p[name]){setStatus('اختر إعداداً محفوظاً أولاً.','err');return}
+  if(!confirm('حذف الإعداد "'+name+'" نهائياً؟'))return;
+  delete p[name];
+  if(!writePresets(p))return;
+  refreshPresetSelect();
+  setStatus('تم حذف الإعداد "'+name+'".','info');
 });
 })();
 </script>
+<a class="dev-wa" href="https://wa.me/message/RKVSFWSR5GI2A1" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="تواصل مع المطور على واتساب" title="تواصل مع المطور على واتساب"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.6.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6-.1-.2-.7-1.7-.9-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.8-.7 2.1-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg><span class="dev-wa-tip">تواصل مع المطور</span></a>
 </body>
 </html>
