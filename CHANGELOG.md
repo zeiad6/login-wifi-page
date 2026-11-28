@@ -43,6 +43,12 @@
 - **17/17** اختبار Playwright لاستوديو الكروت (16 سابقاً + تحذير المغادرة).
 - **الإجمالي: 118/118**، و`npm run build:check` ناجح.
 
+### النشر
+
+- دُفع 1.3.0 إلى `main`، ونجح workflow **Deploy live demo** (build + deploy) ونجح workflow **Checks** أيضاً.
+- `sitemap.xml` (55 رابطاً) و`robots.txt` و`llms.txt` و`pricing.md` ترجع 200 على
+  `https://zeiad6.github.io/login-wifi-page/`.
+
 ### قيود معروفة
 
 - لم يُشغَّل سكربت التركيب ولا الفحص الذاتي على RouterOS CHR أو راوتر حقيقي في هذه

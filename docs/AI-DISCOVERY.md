@@ -56,14 +56,14 @@ gh repo view zeiad6/login-wifi-page --json description,repositoryTopics
 
 ### 2. صفحة عرض حقيقية (مهم)
 
-> **حالة النشر:** النسخة الحية تُبنى من `main` على GitHub Pages بمصدر **GitHub Actions**. إصدار 1.3.0 (sitemap/robots/pricing/llms/meta) مبني ومُختبر محلياً، ويُدفع إلى `main` في هذه الجلسة؛ يتحقق workflow **Deploy live demo** من الملفات الجديدة قبل النشر. تحقق من نجاحه بعد الدفع؛ ولم تُتحقق الفهرسة الخارجية.
+> **حالة النشر:** تم دفع إصدار 1.3.0 إلى `main` ونشره بنجاح عبر workflow **Deploy live demo** على GitHub Pages بمصدر **GitHub Actions**. تحقق workflow من `sitemap.xml` و`robots.txt` و`pricing.md` و`llms.txt` ووسم canonical قبل النشر، والروابط الجديدة ترجع 200. لم تُتحقق الفهرسة الخارجية أو الاقتباس بعد.
 
 العنوان الحالي: `https://zeiad6.github.io/login-wifi-page/`. لتحسين الفهرسة:
 
 1. تأكد أن **Settings → Pages → Source** ما زال **GitHub Actions** (وليس `/ (root)`).
 2. أي دفع إلى `main` يعيد بناء `_site/` عبر `scripts/build-demo.mjs` وينشره تلقائياً ببيانات RouterOS تجريبية.
 3. العنوان مضاف إلى **Homepage** في إعدادات المستودع، و`llms.txt` وREADME يذكرانه بالفعل.
-4. `sitemap.xml` و`robots.txt` و`llms.txt` و`pricing.md` تُبنى الآن تلقائياً في جذر `_site/` عبر `scripts/build-demo.mjs`، ويتحقق منها `npm run test:static`. بعد دفع 1.3.0 تحقق من `https://zeiad6.github.io/login-wifi-page/sitemap.xml` و`https://zeiad6.github.io/login-wifi-page/robots.txt` و`https://zeiad6.github.io/login-wifi-page/pricing.md`.
+4. `sitemap.xml` و`robots.txt` و`llms.txt` و`pricing.md` تُبنى الآن تلقائياً في جذر `_site/` عبر `scripts/build-demo.mjs`، ويتحقق منها `npm run test:static`. بعد نشر 1.3.0، تحققنا من `https://zeiad6.github.io/login-wifi-page/sitemap.xml` و`https://zeiad6.github.io/login-wifi-page/robots.txt` و`https://zeiad6.github.io/login-wifi-page/pricing.md`، وكلها ترجع 200.
 5. نسخة العرض لا تحتوي أسراراً: كل placeholders استُبدلت بقيم `DEMO-*` وهمية، والنماذج تعرض تنبيهاً ولا ترسل بيانات. راجع `_site/` قبل النشر إذا غيّرت الصفحات.
 6. وسوم canonical وOpen Graph وTwitter تُحقن في نسخ `_site` فقط؛ صفحات المصدر تبقى بلا وسوم خارجية. صفحة كل قالب تحمل اسمه العربي في العنوان والوصف، وصورة المعاينة المطلقة `previews/<theme>.png`.
 
